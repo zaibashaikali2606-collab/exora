@@ -45,8 +45,10 @@ public class SecurityConfig {
         http
             .cors(Customizer.withDefaults())
             .authorizeHttpRequests(auth -> auth
-                .anyRequest().authenticated()
-            )
+    .requestMatchers("/api/health").permitAll()
+    .anyRequest().authenticated()
+)
+            
             .formLogin(Customizer.withDefaults())
             .httpBasic(Customizer.withDefaults());
 
