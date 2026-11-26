@@ -5,11 +5,18 @@ function App() {
   const [answer, setAnswer] = useState('')
   const [submitted, setSubmitted] = useState(false)
   const [apiStatus, setApiStatus] = useState('Checking...')
+  const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim()
+  const apiBaseUrl = (configuredApiBaseUrl || (import.meta.env.DEV ? 'http://127.0.0.1:8080' : '')).replace(/\/+$/, '')
 
   const choices = ['Paris', 'Rome', 'Berlin', 'Madrid']
 
   useEffect(() => {
-    fetch(`${import.meta.env.VITE_API_BASE_URL}/api/health`)
+    if (!apiBaseUrl) {
+      setApiStatus('Not configured')
+      return
+    }
+
+    fetch(`${apiBaseUrl}/api/health`)
       .then((response) => {
         if (!response.ok) {
           throw new Error('API unavailable')
@@ -18,7 +25,7 @@ function App() {
       })
       .then((data) => setApiStatus(data.status))
       .catch(() => setApiStatus('Disconnected'))
-  }, [])
+  }, [apiBaseUrl])
 
   return (
     <main style={{ maxWidth: 680, margin: '40px auto', fontFamily: 'Arial, sans-serif' }}>
