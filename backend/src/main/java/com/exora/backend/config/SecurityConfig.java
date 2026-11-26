@@ -16,7 +16,7 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 @Configuration
 public class SecurityConfig {
 
-    @Value("${app.cors.allowed-origin:http://localhost:5173}")
+    @Value("${app.cors.allowed-origin:http://127.0.0.1:5173}")
     private String frontendOrigin;
 
     @Bean
@@ -45,10 +45,9 @@ public class SecurityConfig {
         http
             .cors(Customizer.withDefaults())
             .authorizeHttpRequests(auth -> auth
-    .requestMatchers("/api/health").permitAll()
-    .anyRequest().authenticated()
-)
-            
+                .requestMatchers("/api/health").permitAll()
+                .anyRequest().authenticated()
+            )
             .formLogin(Customizer.withDefaults())
             .httpBasic(Customizer.withDefaults());
 
