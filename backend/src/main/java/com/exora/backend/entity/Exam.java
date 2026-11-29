@@ -1,0 +1,139 @@
+package com.exora.backend.entity;
+
+import java.time.Instant;
+import java.util.UUID;
+
+import jakarta.persistence.CheckConstraint;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
+@Entity
+@Table(name = "exams")
+public class Exam {
+
+    public enum Status {
+        DRAFT,
+        PUBLISHED,
+        ARCHIVED
+    }
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.UUID)
+    @Column(name = "id", nullable = false, updatable = false)
+    private UUID id;
+
+    @NotBlank
+    @Size(max = 150)
+    @Column(
+        name = "title",
+        nullable = false,
+        length = 150,
+        check = @CheckConstraint(
+            name = "chk_exams_title_not_blank",
+            constraint = "char_length(trim(title)) > 0"
+        )
+    )
+    private String title;
+
+    @Size(max = 1000)
+    @Column(name = "description", length = 1000)
+    private String description;
+
+    @NotNull
+    @Min(1)
+    @Max(480)
+    @Column(
+        name = "duration_minutes",
+        nullable = false,
+        check = @CheckConstraint(
+            name = "chk_exams_duration_minutes",
+            constraint = "duration_minutes BETWEEN 1 AND 480"
+        )
+    )
+    private Integer durationMinutes;
+
+    @NotNull
+    @Enumerated(EnumType.STRING)
+    @Column(
+        name = "status",
+        nullable = false,
+        length = 20,
+        check = @CheckConstraint(
+            name = "chk_exams_status",
+            constraint = "status IN ('DRAFT', 'PUBLISHED', 'ARCHIVED')"
+        )
+    )
+    private Status status = Status.DRAFT;
+
+    @Column(name = "created_at", nullable = false, updatable = false)
+    private Instant createdAt;
+
+    @Column(name = "updated_at", nullable = false)
+    private Instant updatedAt;
+
+    protected Exam() {
+    }
+
+    public Exam(String title, String description, Integer durationMinutes) {
+        this.title = title;
+        this.description = description;
+        this.durationMinutes = durationMinutes;
+        this.status = Status.DRAFT;
+    }
+
+    @PrePersist
+    protected void onCreate() {
+        Instant now = Instant.now();
+        this.createdAt = now;
+        this.updatedAt = now;
+    }
+
+    @PreUpdate
+    protected void onUpdate() {
+        this.updatedAt = Instant.now();
+    }
+
+    public UUID getId() {
+        return id;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public Integer getDurationMinutes() {
+        return durationMinutes;
+    }
+
+    public Status getStatus() {
+        return status;
+    }
+
+    public Instant getCreatedAt() {
+        return createdAt;
+    }
+
+    public Instant getUpdatedAt() {
+        return updatedAt;
+    }
+    public void publish() {
+        this.status = Status.PUBLISHED;
+    }
+}

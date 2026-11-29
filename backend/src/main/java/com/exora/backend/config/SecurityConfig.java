@@ -1,4 +1,3 @@
-
 package com.exora.backend.config;
 
 import java.util.List;
@@ -8,6 +7,11 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -20,12 +24,31 @@ public class SecurityConfig {
     private String frontendOrigin;
 
     @Bean
+    public PasswordEncoder passwordEncoder() {
+        return new BCryptPasswordEncoder();
+    }
+
+    @Bean
+    public UserDetailsService userDetailsService(
+            @Value("${EXORA_DEV_USERNAME:exora-dev}") String username,
+            @Value("${EXORA_DEV_PASSWORD}") String password,
+            PasswordEncoder passwordEncoder) {
+
+        return new InMemoryUserDetailsManager(
+            User.withUsername(username)
+                .password(passwordEncoder.encode(password))
+                .roles("USER")
+                .build()
+        );
+    }
+
+    @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(List.of(frontendOrigin));
         configuration.setAllowedMethods(
-            List.of("GET", "POST", "PUT", "DELETE", "OPTIONS")
+            List.of("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH")
         );
         configuration.setAllowedHeaders(List.of("*"));
         configuration.setAllowCredentials(true);
@@ -34,7 +57,6 @@ public class SecurityConfig {
             new UrlBasedCorsConfigurationSource();
 
         source.registerCorsConfiguration("/**", configuration);
-
         return source;
     }
 
@@ -44,11 +66,12 @@ public class SecurityConfig {
 
         http
             .cors(Customizer.withDefaults())
+                            .csrf(csrf -> csrf.spa())
             .authorizeHttpRequests(auth -> auth
+                .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
                 .requestMatchers("/api/health").permitAll()
                 .anyRequest().authenticated()
             )
-            .formLogin(Customizer.withDefaults())
             .httpBasic(Customizer.withDefaults());
 
         return http.build();
