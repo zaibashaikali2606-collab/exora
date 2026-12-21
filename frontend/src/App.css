@@ -1,3 +1,100 @@
+.exora-nav {
+  background-color: #ffffff;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.exora-nav-inner {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.exora-nav-link {
+  text-decoration: none;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #374151;
+  padding: 6px 12px;
+  border-radius: 6px;
+}
+
+.exora-nav-link:hover {
+  background-color: #f3f4f6;
+}
+
+.exora-nav-link--active {
+  background-color: #eff6ff;
+  color: #1d4ed8;
+}
+
+.register-panel,
+.auth-panel {
+  max-width: 520px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.register-panel h1,
+.register-panel h2,
+.auth-panel h2 {
+  margin: 0;
+  font-size: 1.5rem;
+}
+
+.register-panel .panel-subtitle,
+.auth-panel .panel-subtitle {
+  margin-bottom: 18px;
+}
+
+.auth-switch-text {
+  margin: 18px 0 0;
+  font-size: 0.92rem;
+  color: #4b5563;
+}
+
+.auth-switch-link {
+  color: #1d4ed8;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-switch-link:hover {
+  text-decoration: underline;
+}
+
+.student-details {
+  margin: 0 0 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.student-detail-row {
+  padding: 12px 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background-color: #f9fafb;
+}
+
+.student-detail-row dt {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #6b7280;
+  margin-bottom: 4px;
+}
+
+.student-detail-row dd {
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: #111827;
+}
+
 .exora-page {
   max-width: 920px;
   margin: 0 auto;
