@@ -1,5 +1,7 @@
+
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
+
 import {
   ensureCsrfToken,
   getApiBaseUrl,
@@ -13,7 +15,11 @@ interface LoginPageProps {
   onDismissNotice?: () => void
 }
 
-function LoginPage({ onLoginSuccess, notice = null, onDismissNotice }: LoginPageProps) {
+function LoginPage({
+  onLoginSuccess,
+  notice = null,
+  onDismissNotice,
+}: LoginPageProps) {
   const apiBaseUrl = getApiBaseUrl()
 
   const [email, setEmail] = useState('')
@@ -23,35 +29,33 @@ function LoginPage({ onLoginSuccess, notice = null, onDismissNotice }: LoginPage
 
   useEffect(() => {
     ensureCsrfToken(apiBaseUrl).catch(() => {
-      // Ignore CSRF bootstrap failures here; submission handles connectivity errors.
+      // Login submission will handle connection errors.
     })
   }, [apiBaseUrl])
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (isSubmitting) {
-      return
-    }
+
+    if (isSubmitting) return
 
     setSubmitError(null)
+
     if (notice && onDismissNotice) {
       onDismissNotice()
     }
 
     if (!apiBaseUrl) {
-      setSubmitError('Cannot sign in because the API base URL is not configured.')
+      setSubmitError('API connection is not configured.')
       return
     }
 
     const trimmedEmail = email.trim()
+
     if (!trimmedEmail) {
       setSubmitError('Email is required.')
       return
     }
-    if (trimmedEmail.length > 255) {
-      setSubmitError('Email must be 255 characters or fewer.')
-      return
-    }
+
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
       setSubmitError('Please enter a valid email address.')
       return
@@ -61,18 +65,29 @@ function LoginPage({ onLoginSuccess, notice = null, onDismissNotice }: LoginPage
       setSubmitError('Password is required.')
       return
     }
+
     if (password.length > 72) {
       setSubmitError('Password must be 72 characters or fewer.')
       return
     }
 
     setIsSubmitting(true)
+
     try {
-      const user = await loginAccount(apiBaseUrl, trimmedEmail, password)
+      const user = await loginAccount(
+        apiBaseUrl,
+        trimmedEmail,
+        password,
+      )
+
       setPassword('')
       onLoginSuccess(user)
     } catch (error) {
-      setSubmitError(error instanceof Error ? error.message : 'Failed to sign in.')
+      setSubmitError(
+        error instanceof Error
+          ? error.message
+          : 'Failed to sign in. Please try again.',
+      )
     } finally {
       setIsSubmitting(false)
     }
@@ -80,10 +95,14 @@ function LoginPage({ onLoginSuccess, notice = null, onDismissNotice }: LoginPage
 
   return (
     <div className="exam-layout">
-      <section className="panel auth-panel" aria-labelledby="login-heading">
-        <h2 id="login-heading">Sign In</h2>
+      <section
+        className="panel auth-panel"
+        aria-labelledby="login-heading"
+      >
+        <h2 id="login-heading">Welcome Back to Exora</h2>
+
         <p className="panel-subtitle">
-          Sign in with your Exora student, teacher, or administrator account.
+          Sign in using your student, teacher, or administrator account.
         </p>
 
         {notice && !submitError && (
@@ -92,11 +111,16 @@ function LoginPage({ onLoginSuccess, notice = null, onDismissNotice }: LoginPage
           </p>
         )}
 
-        <form className="exam-form" onSubmit={handleSubmit} noValidate>
+        <form
+          className="exam-form"
+          onSubmit={handleSubmit}
+          noValidate
+        >
           <div className="field">
             <label htmlFor="login-email">
               Email <span aria-hidden="true">*</span>
             </label>
+
             <input
               id="login-email"
               name="email"
@@ -109,7 +133,7 @@ function LoginPage({ onLoginSuccess, notice = null, onDismissNotice }: LoginPage
               placeholder="name@example.com"
               onChange={(event) => {
                 setEmail(event.target.value)
-                if (submitError) setSubmitError(null)
+                setSubmitError(null)
                 if (notice && onDismissNotice) onDismissNotice()
               }}
             />
@@ -119,6 +143,7 @@ function LoginPage({ onLoginSuccess, notice = null, onDismissNotice }: LoginPage
             <label htmlFor="login-password">
               Password <span aria-hidden="true">*</span>
             </label>
+
             <input
               id="login-password"
               name="password"
@@ -131,7 +156,7 @@ function LoginPage({ onLoginSuccess, notice = null, onDismissNotice }: LoginPage
               placeholder="Enter your password"
               onChange={(event) => {
                 setPassword(event.target.value)
-                if (submitError) setSubmitError(null)
+                setSubmitError(null)
                 if (notice && onDismissNotice) onDismissNotice()
               }}
             />
@@ -144,7 +169,11 @@ function LoginPage({ onLoginSuccess, notice = null, onDismissNotice }: LoginPage
           )}
 
           <div className="form-actions">
-            <button type="submit" className="primary-button" disabled={isSubmitting}>
+            <button
+              type="submit"
+              className="primary-button"
+              disabled={isSubmitting}
+            >
               {isSubmitting ? 'Signing in...' : 'Sign In'}
             </button>
           </div>
@@ -155,6 +184,10 @@ function LoginPage({ onLoginSuccess, notice = null, onDismissNotice }: LoginPage
           <Link to="/register" className="auth-switch-link">
             Register a student account
           </Link>
+        </p>
+
+        <p className="panel-subtitle">
+          Teacher accounts are provided by your Exora administrator.
         </p>
       </section>
     </div>

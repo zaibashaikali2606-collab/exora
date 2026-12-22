@@ -25,6 +25,7 @@ interface Exam {
   title: string
   description: string | null
   durationMinutes: number
+  attemptLimit: number
   status: ExamStatus
   createdAt: string
   updatedAt: string
@@ -34,6 +35,7 @@ interface CreateExamPayload {
   title: string
   description: string | null
   durationMinutes: number
+  attemptLimit: number
 }
 
 interface Question {
@@ -105,6 +107,7 @@ function App() {
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [durationMinutes, setDurationMinutes] = useState('30')
+  const [attemptLimit, setAttemptLimit] = useState('1')
 
   const [isSubmittingExam, setIsSubmittingExam] = useState(false)
   const [examSubmitError, setExamSubmitError] = useState<string | null>(null)
@@ -407,10 +410,23 @@ function App() {
       return
     }
 
+    const trimmedAttemptLimit = attemptLimit.trim()
+    const parsedAttemptLimit = Number(trimmedAttemptLimit)
+
+    if (
+      !trimmedAttemptLimit ||
+      !Number.isInteger(parsedAttemptLimit) ||
+      parsedAttemptLimit < 1 ||
+      parsedAttemptLimit > 10
+    ) {
+      setExamSubmitError('Allowed attempts must be a whole number between 1 and 10.')
+      return
+    }
     const payload: CreateExamPayload = {
       title: trimmedTitle,
       description: trimmedDescription || null,
       durationMinutes: parsedDuration,
+      attemptLimit: parsedAttemptLimit,
     }
 
     setIsSubmittingExam(true)
@@ -434,6 +450,7 @@ function App() {
       setTitle('')
       setDescription('')
       setDurationMinutes('30')
+      setAttemptLimit('1')
       setExamSubmitSuccess(`Exam "${createdExam.title}" created successfully.`)
 
       await refreshExams()
@@ -708,6 +725,27 @@ function App() {
                 <span className="field-hint">Whole number between 1 and 480.</span>
               </div>
 
+              <div className="field field--narrow">
+                <label htmlFor="exam-attempt-limit">
+                  Allowed attempts <span aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="exam-attempt-limit"
+                  name="attemptLimit"
+                  type="number"
+                  required
+                  min={1}
+                  max={10}
+                  step={1}
+                  value={attemptLimit}
+                  disabled={isSubmittingExam}
+                  onChange={(event) => {
+                    setAttemptLimit(event.target.value)
+                    if (examSubmitError) setExamSubmitError(null)
+                  }}
+                />
+                <span className="field-hint">Whole number between 1 and 10.</span>
+              </div>
               {examSubmitError && (
                 <p className="alert alert--error" role="alert">
                   {examSubmitError}
@@ -814,6 +852,10 @@ function App() {
                         <div>
                           <dt>Duration</dt>
                           <dd>{exam.durationMinutes} min</dd>
+                        </div>
+                        <div>
+                          <dt>Allowed attempts</dt>
+                          <dd>{exam.attemptLimit}</dd>
                         </div>
                         <div>
                           <dt>Created</dt>

@@ -3,8 +3,10 @@ package com.exora.backend.service;
 import java.util.List;
 import java.util.UUID;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.exora.backend.entity.Exam;
 import com.exora.backend.entity.Question;
@@ -73,6 +75,26 @@ public class QuestionService {
         }
         return questionRepository.findByExamIdOrderByQuestionOrderAsc(examId);
     }
+    public List<Question> getPublishedExamQuestions(UUID examId) {
+    if (examId == null) {
+        throw new IllegalArgumentException("Exam ID is required.");
+    }
+
+    Exam exam = examRepository.findById(examId)
+        .orElseThrow(() -> new ResponseStatusException(
+            HttpStatus.NOT_FOUND,
+            "Exam not found."
+        ));
+
+    if (exam.getStatus() != Exam.Status.PUBLISHED) {
+        throw new ResponseStatusException(
+            HttpStatus.FORBIDDEN,
+            "This exam is not available to students."
+        );
+    }
+
+    return questionRepository.findByExamIdOrderByQuestionOrderAsc(examId);
+}
 
     private void validateQuestionTypeFields(
         Question.QuestionType questionType,

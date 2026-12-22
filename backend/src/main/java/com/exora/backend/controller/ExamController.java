@@ -1,9 +1,13 @@
 package com.exora.backend.controller;
+
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -30,13 +34,23 @@ public class ExamController {
     }
 
     @PostMapping
-    public ResponseEntity<Exam> createExam(@Valid @RequestBody CreateExamRequest request) {
+    public ResponseEntity<Exam> createExam(
+            @Valid @RequestBody CreateExamRequest request) {
+
+        Integer attemptLimit = request.attemptLimit() == null
+                ? 1
+                : request.attemptLimit();
+
         Exam createdExam = examService.createExam(
-            request.title(),
-            request.description(),
-            request.durationMinutes()
+                request.title(),
+                request.description(),
+                request.durationMinutes(),
+                attemptLimit
         );
-        return ResponseEntity.status(HttpStatus.CREATED).body(createdExam);
+
+        return ResponseEntity
+                .status(HttpStatus.CREATED)
+                .body(createdExam);
     }
 
     @GetMapping
@@ -44,23 +58,34 @@ public class ExamController {
         return ResponseEntity.ok(examService.getAllExams());
     }
 
+    @PatchMapping("/{examId}/publish")
+    public ResponseEntity<Exam> publishExam(
+            @PathVariable UUID examId) {
+
+        return ResponseEntity.ok(
+                examService.publishExam(examId)
+        );
+    }
+
     public record CreateExamRequest(
-        @NotBlank
-        @Size(max = 150)
-        String title,
 
-        @Size(max = 1000)
-        String description,
+            @NotBlank
+            @Size(max = 150)
+            String title,
 
-        @NotNull
-        @Min(1)
-        @Max(480)
-        Integer durationMinutes
+            @Size(max = 1000)
+            String description,
+
+            @NotNull
+            @Min(1)
+            @Max(480)
+            Integer durationMinutes,
+
+            @Min(1)
+            @Max(10)
+            Integer attemptLimit
+
     ) {
     }
-    @org.springframework.web.bind.annotation.PatchMapping("/{examId}/publish")
-    public ResponseEntity<Exam> publishExam(@org.springframework.web.bind.annotation.PathVariable java.util.UUID examId) {
-        return ResponseEntity.ok(examService.publishExam(examId));
-    }
-
 }
+

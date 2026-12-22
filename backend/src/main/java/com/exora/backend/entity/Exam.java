@@ -14,6 +14,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
+
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -66,6 +67,20 @@ public class Exam {
     private Integer durationMinutes;
 
     @NotNull
+    @Min(1)
+    @Max(10)
+    @Column(
+        name = "attempt_limit",
+        nullable = false,
+        columnDefinition = "integer default 1",
+        check = @CheckConstraint(
+            name = "chk_exams_attempt_limit",
+            constraint = "attempt_limit BETWEEN 1 AND 10"
+        )
+    )
+    private Integer attemptLimit = 1;
+
+    @NotNull
     @Enumerated(EnumType.STRING)
     @Column(
         name = "status",
@@ -87,11 +102,27 @@ public class Exam {
     protected Exam() {
     }
 
-    public Exam(String title, String description, Integer durationMinutes) {
+    // Constructor with teacher-selected attempt limit
+    public Exam(
+            String title,
+            String description,
+            Integer durationMinutes,
+            Integer attemptLimit) {
+
         this.title = title;
         this.description = description;
         this.durationMinutes = durationMinutes;
+        this.attemptLimit = attemptLimit == null ? 1 : attemptLimit;
         this.status = Status.DRAFT;
+    }
+
+    // Backward-compatible constructor: defaults to 1 attempt
+    public Exam(
+            String title,
+            String description,
+            Integer durationMinutes) {
+
+        this(title, description, durationMinutes, 1);
     }
 
     @PrePersist
@@ -122,6 +153,10 @@ public class Exam {
         return durationMinutes;
     }
 
+    public Integer getAttemptLimit() {
+        return attemptLimit;
+    }
+
     public Status getStatus() {
         return status;
     }
@@ -133,7 +168,9 @@ public class Exam {
     public Instant getUpdatedAt() {
         return updatedAt;
     }
+
     public void publish() {
         this.status = Status.PUBLISHED;
     }
 }
+

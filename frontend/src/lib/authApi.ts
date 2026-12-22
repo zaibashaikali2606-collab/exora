@@ -1,3 +1,4 @@
+
 export type UserRole = 'STUDENT' | 'TEACHER' | 'ADMIN'
 
 export interface AuthenticatedUser {
@@ -23,16 +24,60 @@ export interface TeacherAccount {
   createdAt: string
 }
 
+export interface PublishedExam {
+  id: string
+  title: string
+  description: string | null
+  durationMinutes: number | null
+  status: string
+}
+
+export interface StudentQuestion {
+  id: string
+  examId: string
+  questionType: string
+  questionText: string
+  choiceA: string | null
+  choiceB: string | null
+  choiceC: string | null
+  choiceD: string | null
+  points: number
+  questionOrder: number
+}
+
+export interface ExamAttemptResponse {
+  attemptId: string
+  examId: string
+  startedAt: string
+  expiresAt: string
+  submittedAt: string | null
+  status: 'IN_PROGRESS' | 'SUBMITTED' | 'TIME_EXPIRED'
+  marksObtained: number | null
+  totalMarks: number | null
+}
+
+export interface SaveAnswerResponse {
+  answerId: string
+  questionId: string
+  message: string
+}
+
 export function getApiBaseUrl(): string {
   const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim()
+
   return (
     configuredApiBaseUrl || (import.meta.env.DEV ? 'http://127.0.0.1:8080' : '')
   ).replace(/\/+$/, '')
 }
 
 export function getCsrfToken(): string | null {
-  const cookie = document.cookie.split('; ').find((item) => item.startsWith('XSRF-TOKEN='))
-  return cookie ? decodeURIComponent(cookie.substring('XSRF-TOKEN='.length)) : null
+  const cookie = document.cookie
+    .split('; ')
+    .find((item) => item.startsWith('XSRF-TOKEN='))
+
+  return cookie
+    ? decodeURIComponent(cookie.substring('XSRF-TOKEN='.length))
+    : null
 }
 
 export function getCsrfHeaders(): Record<string, string> {
@@ -45,35 +90,48 @@ export async function ensureCsrfToken(apiBaseUrl: string): Promise<void> {
     return
   }
 
-  await fetch(`${apiBaseUrl}/api/health`, { credentials: 'include' })
+  await fetch(`${apiBaseUrl}/api/health`, {
+    credentials: 'include',
+  })
 }
 
-export async function extractErrorMessage(response: Response, fallback: string): Promise<string> {
+export async function extractErrorMessage(
+  response: Response,
+  fallback: string,
+): Promise<string> {
   try {
     const data: unknown = await response.json()
+
     if (typeof data === 'object' && data !== null) {
       const record = data as Record<string, unknown>
+
       if (typeof record.errors === 'object' && record.errors !== null) {
         const firstFieldError = Object.values(record.errors).find(
-          (value): value is string => typeof value === 'string' && value.trim().length > 0,
+          (value): value is string =>
+            typeof value === 'string' && value.trim().length > 0,
         )
+
         if (firstFieldError) {
           return firstFieldError
         }
       }
+
       if (typeof record.detail === 'string' && record.detail.trim()) {
         return record.detail
       }
+
       if (typeof record.message === 'string' && record.message.trim()) {
         return record.message
       }
+
       if (typeof record.error === 'string' && record.error.trim()) {
         return `${record.error} (HTTP ${response.status})`
       }
     }
   } catch {
-    // Fall back to HTTP status message if the response body is not JSON.
+    // Fall back to HTTP status message.
   }
+
   return `${fallback} (HTTP ${response.status})`
 }
 
@@ -127,7 +185,9 @@ export async function loginAccount(
   return (await response.json()) as AuthenticatedUser
 }
 
-export async function fetchCurrentUser(apiBaseUrl: string): Promise<AuthenticatedUser | null> {
+export async function fetchCurrentUser(
+  apiBaseUrl: string,
+): Promise<AuthenticatedUser | null> {
   const response = await fetch(`${apiBaseUrl}/api/auth/me`, {
     credentials: 'include',
   })
@@ -137,7 +197,9 @@ export async function fetchCurrentUser(apiBaseUrl: string): Promise<Authenticate
   }
 
   if (!response.ok) {
-    throw new Error(await extractErrorMessage(response, 'Failed to verify current session'))
+    throw new Error(
+      await extractErrorMessage(response, 'Failed to verify current session'),
+    )
   }
 
   return (await response.json()) as AuthenticatedUser
@@ -176,26 +238,192 @@ export async function createTeacherAccount(
   })
 
   if (!response.ok) {
-    throw new Error(await extractErrorMessage(response, 'Failed to create teacher account'))
+    throw new Error(
+      await extractErrorMessage(response, 'Failed to create teacher account'),
+    )
   }
 
   return (await response.json()) as TeacherAccount
 }
 
-export async function fetchTeacherAccounts(apiBaseUrl: string): Promise<TeacherAccount[]> {
+export async function fetchTeacherAccounts(
+  apiBaseUrl: string,
+): Promise<TeacherAccount[]> {
   const response = await fetch(`${apiBaseUrl}/api/admin/teachers`, {
     credentials: 'include',
   })
 
   if (!response.ok) {
-    throw new Error(await extractErrorMessage(response, 'Failed to load teacher accounts'))
+    throw new Error(
+      await extractErrorMessage(response, 'Failed to load teacher accounts'),
+    )
   }
 
   const data: unknown = await response.json()
+
   if (!Array.isArray(data)) {
     throw new Error('Unexpected response format when loading teacher accounts.')
   }
+
   return data as TeacherAccount[]
+}
+
+export async function fetchPublishedExams(
+  apiBaseUrl: string,
+): Promise<PublishedExam[]> {
+  const response = await fetch(`${apiBaseUrl}/api/student/exams`, {
+    credentials: 'include',
+  })
+
+  if (!response.ok) {
+    throw new Error(
+      await extractErrorMessage(response, 'Failed to load published exams'),
+    )
+  }
+
+  const data: unknown = await response.json()
+
+  if (!Array.isArray(data)) {
+    throw new Error('Unexpected response format when loading published exams.')
+  }
+
+  return data as PublishedExam[]
+}
+
+export async function fetchStudentExamQuestions(
+  apiBaseUrl: string,
+  examId: string,
+): Promise<StudentQuestion[]> {
+  const response = await fetch(
+    `${apiBaseUrl}/api/student/exams/${examId}/questions`,
+    {
+      credentials: 'include',
+    },
+  )
+
+  if (!response.ok) {
+    throw new Error(
+      await extractErrorMessage(response, 'Failed to load exam questions'),
+    )
+  }
+
+  const data: unknown = await response.json()
+
+  if (!Array.isArray(data)) {
+    throw new Error('Unexpected response format when loading exam questions.')
+  }
+
+  return data as StudentQuestion[]
+}
+
+export async function fetchActiveExamAttempt(
+  apiBaseUrl: string,
+  examId: string,
+): Promise<ExamAttemptResponse | null> {
+  const response = await fetch(
+    `${apiBaseUrl}/api/student/exams/${examId}/attempts/active`,
+    {
+      credentials: 'include',
+    },
+  )
+
+  if (response.status === 404) {
+    return null
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      await extractErrorMessage(
+        response,
+        'Failed to check active exam attempt',
+      ),
+    )
+  }
+
+  return (await response.json()) as ExamAttemptResponse
+}
+
+export async function startExamAttempt(
+  apiBaseUrl: string,
+  examId: string,
+): Promise<ExamAttemptResponse> {
+  await ensureCsrfToken(apiBaseUrl)
+
+  const response = await fetch(
+    `${apiBaseUrl}/api/student/exams/${examId}/attempts`,
+    {
+      method: 'POST',
+      credentials: 'include',
+      headers: getCsrfHeaders(),
+    },
+  )
+
+  if (!response.ok) {
+    throw new Error(
+      await extractErrorMessage(response, 'Failed to start exam'),
+    )
+  }
+
+  return (await response.json()) as ExamAttemptResponse
+}
+
+export async function saveExamAnswer(
+  apiBaseUrl: string,
+  attemptId: string,
+  questionId: string,
+  answer: string,
+  isMcq: boolean,
+): Promise<SaveAnswerResponse> {
+  await ensureCsrfToken(apiBaseUrl)
+
+  const response = await fetch(
+    `${apiBaseUrl}/api/student/attempts/${attemptId}/answers`,
+    {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getCsrfHeaders(),
+      },
+      body: JSON.stringify({
+        questionId,
+        selectedChoice: isMcq ? answer : null,
+        answerText: isMcq ? null : answer,
+      }),
+    },
+  )
+
+  if (!response.ok) {
+    throw new Error(
+      await extractErrorMessage(response, 'Failed to save answer'),
+    )
+  }
+
+  return (await response.json()) as SaveAnswerResponse
+}
+
+export async function submitExamAttempt(
+  apiBaseUrl: string,
+  attemptId: string,
+): Promise<ExamAttemptResponse> {
+  await ensureCsrfToken(apiBaseUrl)
+
+  const response = await fetch(
+    `${apiBaseUrl}/api/student/attempts/${attemptId}/submit`,
+    {
+      method: 'POST',
+      credentials: 'include',
+      headers: getCsrfHeaders(),
+    },
+  )
+
+  if (!response.ok) {
+    throw new Error(
+      await extractErrorMessage(response, 'Failed to submit exam'),
+    )
+  }
+
+  return (await response.json()) as ExamAttemptResponse
 }
 
 export function getHomePathForRole(role: UserRole): string {
