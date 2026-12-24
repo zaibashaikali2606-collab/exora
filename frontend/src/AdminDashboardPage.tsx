@@ -7,6 +7,7 @@ import {
   type AuthenticatedUser,
   type TeacherAccount,
 } from './lib/authApi'
+import AdminLegacyExamPanel from './AdminLegacyExamPanel'
 
 interface AdminDashboardPageProps {
   admin: AuthenticatedUser
@@ -200,6 +201,8 @@ function AdminDashboardPage({ admin, onSignedOut }: AdminDashboardPageProps) {
           </button>
         </div>
       </section>
+
+      <AdminLegacyExamPanel />
 
       <section className="panel" aria-labelledby="create-teacher-heading">
         <h2 id="create-teacher-heading">Create Teacher Account</h2>

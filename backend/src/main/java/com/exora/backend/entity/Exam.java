@@ -8,13 +8,15 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
-
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -35,6 +37,10 @@ public class Exam {
     @GeneratedValue(strategy = GenerationType.UUID)
     @Column(name = "id", nullable = false, updatable = false)
     private UUID id;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "teacher_id")
+    private User teacher;
 
     @NotBlank
     @Size(max = 150)
@@ -102,13 +108,13 @@ public class Exam {
     protected Exam() {
     }
 
-    // Constructor with teacher-selected attempt limit
     public Exam(
+            User teacher,
             String title,
             String description,
             Integer durationMinutes,
             Integer attemptLimit) {
-
+        this.teacher = teacher;
         this.title = title;
         this.description = description;
         this.durationMinutes = durationMinutes;
@@ -116,13 +122,21 @@ public class Exam {
         this.status = Status.DRAFT;
     }
 
-    // Backward-compatible constructor: defaults to 1 attempt
+    // Backward-compatible constructor for existing callers.
+    public Exam(
+            String title,
+            String description,
+            Integer durationMinutes,
+            Integer attemptLimit) {
+        this(null, title, description, durationMinutes, attemptLimit);
+    }
+
+    // Backward-compatible constructor: defaults to one attempt.
     public Exam(
             String title,
             String description,
             Integer durationMinutes) {
-
-        this(title, description, durationMinutes, 1);
+        this(null, title, description, durationMinutes, 1);
     }
 
     @PrePersist
@@ -139,6 +153,10 @@ public class Exam {
 
     public UUID getId() {
         return id;
+    }
+
+    public User getTeacher() {
+        return teacher;
     }
 
     public String getTitle() {
@@ -169,8 +187,21 @@ public class Exam {
         return updatedAt;
     }
 
+    public void assignTeacher(User teacher) {
+        if (teacher == null) {
+            throw new IllegalArgumentException("Teacher is required.");
+        }
+
+        if (this.teacher != null) {
+            throw new IllegalStateException(
+                    "This exam already has an owner."
+            );
+        }
+
+        this.teacher = teacher;
+    }
+
     public void publish() {
         this.status = Status.PUBLISHED;
     }
 }
-

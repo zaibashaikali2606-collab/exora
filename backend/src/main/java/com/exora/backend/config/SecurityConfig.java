@@ -112,6 +112,7 @@ public class SecurityConfig {
                 ).permitAll()
                 .requestMatchers("/api/admin/**").hasRole("ADMIN")
                 .requestMatchers("/api/student/**").hasRole("STUDENT")
+                .requestMatchers("/api/teacher/**").hasRole("TEACHER")
                 .requestMatchers("/api/exams", "/api/exams/**")
                     .hasAnyRole("TEACHER", "ADMIN")
                 .anyRequest().authenticated()

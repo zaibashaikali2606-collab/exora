@@ -9,8 +9,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.exora.backend.entity.Exam;
+import com.exora.backend.entity.User;
+import com.exora.backend.enums.Role;
 import com.exora.backend.repository.ExamRepository;
 import com.exora.backend.repository.QuestionRepository;
+import com.exora.backend.repository.UserRepository;
 
 @Service
 @Transactional(readOnly = true)
@@ -18,23 +21,40 @@ public class ExamService {
 
     private final ExamRepository examRepository;
     private final QuestionRepository questionRepository;
+    private final UserRepository userRepository;
 
     public ExamService(
             ExamRepository examRepository,
-            QuestionRepository questionRepository) {
+            QuestionRepository questionRepository,
+            UserRepository userRepository) {
         this.examRepository = examRepository;
         this.questionRepository = questionRepository;
+        this.userRepository = userRepository;
     }
 
-    // Four-argument method: teacher-selected attempt limit
     @Transactional
     public Exam createExam(
             String title,
             String description,
             Integer durationMinutes,
-            Integer attemptLimit) {
+            Integer attemptLimit,
+            Long ownerId) {
+
+        User owner = userRepository.findById(ownerId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Teacher account not found."
+                ));
+
+        if (owner.getRole() != Role.TEACHER && owner.getRole() != Role.ADMIN) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Only teachers and administrators can create exams."
+            );
+        }
 
         Exam exam = new Exam(
+                owner,
                 title,
                 description,
                 durationMinutes,
@@ -44,7 +64,20 @@ public class ExamService {
         return examRepository.save(exam);
     }
 
-    // Three-argument method: defaults to one attempt
+    // Backward-compatible method for existing tests and callers.
+    @Transactional
+    public Exam createExam(
+            String title,
+            String description,
+            Integer durationMinutes,
+            Integer attemptLimit) {
+
+        return examRepository.save(
+                new Exam(title, description, durationMinutes, attemptLimit)
+        );
+    }
+
+    // Defaults to one attempt.
     @Transactional
     public Exam createExam(
             String title,
@@ -58,6 +91,53 @@ public class ExamService {
         return examRepository.findAll();
     }
 
+    public List<Exam> getUnassignedExams() {
+        return examRepository.findByTeacherIsNullOrderByCreatedAtDesc();
+    }
+
+    @Transactional
+    public Exam assignLegacyExamOwner(UUID examId, Long teacherId) {
+        Exam exam = findExam(examId);
+
+        if (exam.getTeacher() != null) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "This exam already has an owner."
+            );
+        }
+
+        User teacher = userRepository.findById(teacherId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Teacher account not found."
+                ));
+
+        if (teacher.getRole() != Role.TEACHER) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Choose a teacher account."
+            );
+        }
+
+        exam.assignTeacher(teacher);
+        return examRepository.save(exam);
+    }
+
+    public List<Exam> getExamsForUser(Long userId, Role role) {
+        if (role == Role.ADMIN) {
+            return examRepository.findAll();
+        }
+
+        if (role != Role.TEACHER) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "Only teachers and administrators can view these exams."
+            );
+        }
+
+        return examRepository.findByTeacher_IdOrderByCreatedAtDesc(userId);
+    }
+
     public List<Exam> getPublishedExams() {
         return examRepository.findByStatusOrderByCreatedAtDesc(
                 Exam.Status.PUBLISHED
@@ -65,15 +145,42 @@ public class ExamService {
     }
 
     @Transactional
+    public Exam publishExam(UUID examId, Long userId, Role role) {
+        Exam exam = findExam(examId);
+        checkCanManage(exam, userId, role);
+        return publishExamRecord(exam);
+    }
+
+    // Backward-compatible method for existing tests and callers.
+    @Transactional
     public Exam publishExam(UUID examId) {
+        return publishExamRecord(findExam(examId));
+    }
 
-        Exam exam = examRepository.findById(examId)
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND,
-                                "Exam not found."
-                        ));
+    private Exam findExam(UUID examId) {
+        return examRepository.findById(examId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Exam not found."
+                ));
+    }
 
+    private void checkCanManage(Exam exam, Long userId, Role role) {
+        if (role == Role.ADMIN) {
+            return;
+        }
+
+        if (role != Role.TEACHER
+                || exam.getTeacher() == null
+                || !exam.getTeacher().getId().equals(userId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "You can manage only your own exams."
+            );
+        }
+    }
+
+    private Exam publishExamRecord(Exam exam) {
         if (exam.getStatus() != Exam.Status.DRAFT) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
@@ -81,7 +188,7 @@ public class ExamService {
             );
         }
 
-        if (!questionRepository.existsByExam_Id(examId)) {
+        if (!questionRepository.existsByExam_Id(exam.getId())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
                     "Cannot publish an exam without questions."
@@ -89,8 +196,6 @@ public class ExamService {
         }
 
         exam.publish();
-
         return examRepository.save(exam);
     }
 }
-
