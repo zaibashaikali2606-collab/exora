@@ -46,7 +46,7 @@ public class ExamService {
                         "Teacher account not found."
                 ));
 
-        if (owner.getRole() != Role.TEACHER) { {
+        if (owner.getRole() != Role.TEACHER) {
             throw new ResponseStatusException(
                     HttpStatus.FORBIDDEN,
                     "Only teachers can create exams."
