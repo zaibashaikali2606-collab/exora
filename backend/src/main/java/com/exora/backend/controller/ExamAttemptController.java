@@ -16,8 +16,10 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.exora.backend.entity.ExamAttempt;
+import com.exora.backend.entity.Question;
 import com.exora.backend.entity.StudentAnswer;
 import com.exora.backend.repository.ExamAttemptRepository;
+import com.exora.backend.repository.StudentAnswerRepository;
 import com.exora.backend.service.AuthService;
 import com.exora.backend.service.ExamAttemptService;
 
@@ -27,12 +29,15 @@ public class ExamAttemptController {
 
     private final ExamAttemptService attemptService;
     private final ExamAttemptRepository attemptRepository;
+    private final StudentAnswerRepository answerRepository;
 
     public ExamAttemptController(
             ExamAttemptService attemptService,
-            ExamAttemptRepository attemptRepository) {
+            ExamAttemptRepository attemptRepository,
+            StudentAnswerRepository answerRepository) {
         this.attemptService = attemptService;
         this.attemptRepository = attemptRepository;
+        this.answerRepository = answerRepository;
     }
 
     private Long getStudentId(Authentication authentication) {
@@ -89,15 +94,35 @@ public class ExamAttemptController {
                 .stream()
                 .filter(attempt ->
                         attempt.getStatus() != ExamAttempt.Status.IN_PROGRESS)
-                .map(attempt -> new StudentResultResponse(
-                        attempt.getId(),
-                        attempt.getExam().getTitle(),
-                        attempt.getStatus().name(),
-                        attempt.getSubmittedAt(),
-                        attempt.getMarksObtained(),
-                        attempt.getTotalMarks()
-                ))
+                .map(attempt -> {
+                    boolean gradingPending =
+                            hasPendingDescriptiveGrades(attempt);
+
+                    return new StudentResultResponse(
+                            attempt.getId(),
+                            attempt.getExam().getTitle(),
+                            attempt.getStatus().name(),
+                            attempt.getSubmittedAt(),
+                            gradingPending
+                                    ? null
+                                    : attempt.getMarksObtained(),
+                            attempt.getTotalMarks(),
+                            gradingPending
+                    );
+                })
                 .toList();
+    }
+
+    private boolean hasPendingDescriptiveGrades(ExamAttempt attempt) {
+        return answerRepository.findByAttempt_Id(attempt.getId())
+                .stream()
+                .anyMatch(answer ->
+                        answer.getQuestion().getQuestionType()
+                                == Question.QuestionType.DESCRIPTIVE
+                        && answer.getAnswerText() != null
+                        && !answer.getAnswerText().isBlank()
+                        && !answer.isTeacherReviewed()
+                );
     }
 
     @PostMapping("/attempts/{attemptId}/answers")
@@ -179,7 +204,8 @@ public class ExamAttemptController {
             String status,
             Instant submittedAt,
             Integer marksObtained,
-            Integer totalMarks
+            Integer totalMarks,
+            boolean gradingPending
     ) {
     }
 }
