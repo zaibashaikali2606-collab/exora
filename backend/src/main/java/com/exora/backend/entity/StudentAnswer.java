@@ -56,6 +56,14 @@ public class StudentAnswer {
     @Column(name = "ai_graded_at")
     private Instant aiGradedAt;
 
+    // True after the teacher saves a final score for this answer.
+    @Column(
+        name = "teacher_reviewed",
+        nullable = false,
+        columnDefinition = "boolean default false"
+    )
+    private boolean teacherReviewed = false;
+
     protected StudentAnswer() {
     }
 
@@ -106,6 +114,10 @@ public class StudentAnswer {
         return aiGradedAt;
     }
 
+    public boolean isTeacherReviewed() {
+        return teacherReviewed;
+    }
+
     public void updateAnswer(String selectedChoice, String answerText) {
         this.selectedChoice = selectedChoice;
         this.answerText = answerText;
@@ -113,6 +125,11 @@ public class StudentAnswer {
 
     public void setAwardedPoints(Integer awardedPoints) {
         this.awardedPoints = awardedPoints;
+    }
+
+    public void setTeacherFinalGrade(Integer awardedPoints) {
+        this.awardedPoints = awardedPoints;
+        this.teacherReviewed = true;
     }
 
     public void setAiSuggestion(

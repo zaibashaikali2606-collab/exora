@@ -198,7 +198,7 @@ public class TeacherResultsController {
                         "Student answer not found."
                 ));
 
-        answer.setAwardedPoints(request.awardedPoints());
+        answer.setTeacherFinalGrade(request.awardedPoints());
 
         int updatedTotalScore = answerRepository
                 .findByAttempt_Id(attemptId)
