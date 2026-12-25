@@ -1,11 +1,12 @@
-
 package com.exora.backend.controller;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,6 +17,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.exora.backend.entity.ExamAttempt;
 import com.exora.backend.entity.StudentAnswer;
+import com.exora.backend.repository.ExamAttemptRepository;
 import com.exora.backend.service.AuthService;
 import com.exora.backend.service.ExamAttemptService;
 
@@ -24,28 +26,28 @@ import com.exora.backend.service.ExamAttemptService;
 public class ExamAttemptController {
 
     private final ExamAttemptService attemptService;
+    private final ExamAttemptRepository attemptRepository;
 
     public ExamAttemptController(
-            ExamAttemptService attemptService) {
-
+            ExamAttemptService attemptService,
+            ExamAttemptRepository attemptRepository) {
         this.attemptService = attemptService;
+        this.attemptRepository = attemptRepository;
     }
 
     private Long getStudentId(Authentication authentication) {
-
         if (authentication == null
                 || !(authentication.getPrincipal()
                 instanceof AuthService.AuthenticatedUser user)) {
-
             throw new ResponseStatusException(
                     HttpStatus.UNAUTHORIZED,
-                    "Please log in as a student.");
+                    "Please log in as a student."
+            );
         }
 
         return user.getId();
     }
 
-    // Start an exam
     @PostMapping("/exams/{examId}/attempts")
     public AttemptResponse startAttempt(
             @PathVariable UUID examId,
@@ -59,7 +61,6 @@ public class ExamAttemptController {
         return toAttemptResponse(attempt);
     }
 
-    // Retrieve an existing active attempt
     @GetMapping("/exams/{examId}/attempts/active")
     public AttemptResponse getActiveAttempt(
             @PathVariable UUID examId,
@@ -68,17 +69,37 @@ public class ExamAttemptController {
         ExamAttempt attempt = attemptService.findActiveAttempt(
                 examId,
                 getStudentId(authentication)
-        ).orElseThrow(() ->
-                new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "No active attempt found for this exam."
-                )
-        );
+        ).orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND,
+                "No active attempt found for this exam."
+        ));
 
         return toAttemptResponse(attempt);
     }
 
-    // Save an answer
+    @GetMapping("/attempts/results")
+    @Transactional(readOnly = true)
+    public List<StudentResultResponse> getMyResults(
+            Authentication authentication) {
+
+        Long studentId = getStudentId(authentication);
+
+        return attemptRepository
+                .findByStudent_IdOrderByStartedAtDesc(studentId)
+                .stream()
+                .filter(attempt ->
+                        attempt.getStatus() != ExamAttempt.Status.IN_PROGRESS)
+                .map(attempt -> new StudentResultResponse(
+                        attempt.getId(),
+                        attempt.getExam().getTitle(),
+                        attempt.getStatus().name(),
+                        attempt.getSubmittedAt(),
+                        attempt.getMarksObtained(),
+                        attempt.getTotalMarks()
+                ))
+                .toList();
+    }
+
     @PostMapping("/attempts/{attemptId}/answers")
     public AnswerResponse saveAnswer(
             @PathVariable UUID attemptId,
@@ -100,7 +121,6 @@ public class ExamAttemptController {
         );
     }
 
-    // Submit an exam
     @PostMapping("/attempts/{attemptId}/submit")
     public AttemptResponse submitAttempt(
             @PathVariable UUID attemptId,
@@ -114,9 +134,7 @@ public class ExamAttemptController {
         return toAttemptResponse(attempt);
     }
 
-    private AttemptResponse toAttemptResponse(
-            ExamAttempt attempt) {
-
+    private AttemptResponse toAttemptResponse(ExamAttempt attempt) {
         return new AttemptResponse(
                 attempt.getId(),
                 attempt.getExam().getId(),
@@ -133,13 +151,15 @@ public class ExamAttemptController {
             UUID questionId,
             String selectedChoice,
             String answerText
-    ) {}
+    ) {
+    }
 
     public record AnswerResponse(
             UUID answerId,
             UUID questionId,
             String message
-    ) {}
+    ) {
+    }
 
     public record AttemptResponse(
             UUID attemptId,
@@ -150,5 +170,16 @@ public class ExamAttemptController {
             String status,
             Integer marksObtained,
             Integer totalMarks
-    ) {}
+    ) {
+    }
+
+    public record StudentResultResponse(
+            UUID attemptId,
+            String examTitle,
+            String status,
+            Instant submittedAt,
+            Integer marksObtained,
+            Integer totalMarks
+    ) {
+    }
 }

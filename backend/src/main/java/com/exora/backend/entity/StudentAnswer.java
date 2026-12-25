@@ -1,5 +1,6 @@
 package com.exora.backend.entity;
 
+import java.time.Instant;
 import java.util.UUID;
 
 import jakarta.persistence.Column;
@@ -17,9 +18,7 @@ import jakarta.persistence.UniqueConstraint;
 @Table(
     name = "student_answers",
     uniqueConstraints = {
-        @UniqueConstraint(
-            columnNames = {"attempt_id", "question_id"}
-        )
+        @UniqueConstraint(columnNames = {"attempt_id", "question_id"})
     }
 )
 public class StudentAnswer {
@@ -43,8 +42,19 @@ public class StudentAnswer {
     @Column(name = "answer_text", columnDefinition = "TEXT")
     private String answerText;
 
+    // Final score entered or approved by the teacher.
     @Column(name = "awarded_points")
     private Integer awardedPoints;
+
+    // AI's proposed score and explanation, awaiting teacher review.
+    @Column(name = "ai_suggested_points")
+    private Integer aiSuggestedPoints;
+
+    @Column(name = "ai_feedback", columnDefinition = "TEXT")
+    private String aiFeedback;
+
+    @Column(name = "ai_graded_at")
+    private Instant aiGradedAt;
 
     protected StudentAnswer() {
     }
@@ -84,6 +94,18 @@ public class StudentAnswer {
         return awardedPoints;
     }
 
+    public Integer getAiSuggestedPoints() {
+        return aiSuggestedPoints;
+    }
+
+    public String getAiFeedback() {
+        return aiFeedback;
+    }
+
+    public Instant getAiGradedAt() {
+        return aiGradedAt;
+    }
+
     public void updateAnswer(String selectedChoice, String answerText) {
         this.selectedChoice = selectedChoice;
         this.answerText = answerText;
@@ -91,5 +113,14 @@ public class StudentAnswer {
 
     public void setAwardedPoints(Integer awardedPoints) {
         this.awardedPoints = awardedPoints;
+    }
+
+    public void setAiSuggestion(
+            Integer aiSuggestedPoints,
+            String aiFeedback,
+            Instant aiGradedAt) {
+        this.aiSuggestedPoints = aiSuggestedPoints;
+        this.aiFeedback = aiFeedback;
+        this.aiGradedAt = aiGradedAt;
     }
 }
