@@ -127,4 +127,22 @@ public class ExamAttempt {
         this.marksObtained = marksObtained;
         this.totalMarks = totalMarks;
     }
+    public void updateMarksObtained(Integer updatedMarks) {
+    if (this.status == Status.IN_PROGRESS) {
+        throw new IllegalStateException(
+                "An in-progress attempt cannot be graded."
+        );
+    }
+
+    if (updatedMarks == null
+            || this.totalMarks == null
+            || updatedMarks < 0
+            || updatedMarks > this.totalMarks) {
+        throw new IllegalArgumentException(
+                "The score must be between 0 and the attempt's total marks."
+        );
+    }
+
+    this.marksObtained = updatedMarks;
+}
 }

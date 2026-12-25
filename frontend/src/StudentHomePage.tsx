@@ -16,6 +16,7 @@ import {
   type StudentQuestion,
   type ExamAttemptResponse,
 } from './lib/authApi'
+import StudentResultsPanel from './StudentResultsPanel'
 
 interface StudentHomePageProps {
   student: AuthenticatedUser
@@ -163,7 +164,11 @@ function StudentHomePage({ student, onSignedOut }: StudentHomePageProps) {
       )
 
       setClassrooms((currentClassrooms) => {
-        if (currentClassrooms.some((classroom) => classroom.id === joinedClassroom.id)) {
+        if (
+          currentClassrooms.some(
+            (classroom) => classroom.id === joinedClassroom.id,
+          )
+        ) {
           return currentClassrooms
         }
 
@@ -589,6 +594,8 @@ function StudentHomePage({ student, onSignedOut }: StudentHomePageProps) {
         </section>
       )}
 
+      {!selectedExam && <StudentResultsPanel />}
+
       <section
         className="panel auth-panel"
         aria-labelledby="published-exams-heading"
@@ -818,8 +825,8 @@ function StudentHomePage({ student, onSignedOut }: StudentHomePageProps) {
                   {result.totalMarks ?? 0}
                 </p>
                 <p className="panel-subtitle">
-                  Descriptive answers are awaiting AI evaluation. The displayed
-                  marks are provisional.
+                  Your score may update after your teacher reviews descriptive
+                  answers. Check My Exam Results later for the saved grade.
                 </p>
 
                 <button

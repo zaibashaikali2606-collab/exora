@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import {
+  ensureCsrfToken,
   extractErrorMessage,
   getApiBaseUrl,
+  getCsrfHeaders,
 } from './lib/authApi'
 
 interface TeacherExamOption {
@@ -40,6 +42,9 @@ interface QuestionAnswer {
   selectedChoice: string | null
   answerText: string | null
   awardedPoints: number | null
+  aiSuggestedPoints: number | null
+  aiFeedback: string | null
+  aiGradedAt: string | null
 }
 
 interface AttemptAnswers {
@@ -55,6 +60,21 @@ function formatDate(value: string | null) {
   return value ? new Date(value).toLocaleString() : '—'
 }
 
+function getInitialGradeValues(answers: QuestionAnswer[]) {
+  return Object.fromEntries(
+    answers
+      .filter((answer) => answer.questionType === 'DESCRIPTIVE')
+      .map((answer) => [
+        answer.questionId,
+        String(
+          answer.aiSuggestedPoints ??
+            answer.awardedPoints ??
+            0,
+        ),
+      ]),
+  )
+}
+
 function TeacherResultsPanel({ exams }: Props) {
   const apiBaseUrl = getApiBaseUrl()
   const [examId, setExamId] = useState('')
@@ -62,10 +82,17 @@ function TeacherResultsPanel({ exams }: Props) {
   const [selectedAttemptId, setSelectedAttemptId] = useState('')
   const [attemptAnswers, setAttemptAnswers] =
     useState<AttemptAnswers | null>(null)
+  const [gradeValues, setGradeValues] =
+    useState<Record<string, string>>({})
   const [isLoadingAttempts, setIsLoadingAttempts] = useState(false)
   const [isLoadingAnswers, setIsLoadingAnswers] = useState(false)
+  const [isGrading, setIsGrading] = useState(false)
+  const [savingGradeQuestionId, setSavingGradeQuestionId] =
+    useState<string | null>(null)
   const [attemptsError, setAttemptsError] = useState<string | null>(null)
   const [answersError, setAnswersError] = useState<string | null>(null)
+  const [gradingError, setGradingError] = useState<string | null>(null)
+  const [gradingMessage, setGradingMessage] = useState<string | null>(null)
 
   useEffect(() => {
     if (!exams.some((exam) => exam.id === examId)) {
@@ -80,7 +107,10 @@ function TeacherResultsPanel({ exams }: Props) {
       setAttempts([])
       setSelectedAttemptId('')
       setAttemptAnswers(null)
+      setGradeValues({})
       setAnswersError(null)
+      setGradingError(null)
+      setGradingMessage(null)
 
       if (!apiBaseUrl || !examId) {
         setIsLoadingAttempts(false)
@@ -136,7 +166,10 @@ function TeacherResultsPanel({ exams }: Props) {
 
     setSelectedAttemptId(attemptId)
     setAttemptAnswers(null)
+    setGradeValues({})
     setAnswersError(null)
+    setGradingError(null)
+    setGradingMessage(null)
     setIsLoadingAnswers(true)
 
     try {
@@ -154,7 +187,9 @@ function TeacherResultsPanel({ exams }: Props) {
         )
       }
 
-      setAttemptAnswers((await response.json()) as AttemptAnswers)
+      const data = (await response.json()) as AttemptAnswers
+      setAttemptAnswers(data)
+      setGradeValues(getInitialGradeValues(data.answers))
     } catch (error) {
       setAnswersError(
         error instanceof Error
@@ -165,6 +200,138 @@ function TeacherResultsPanel({ exams }: Props) {
       setIsLoadingAnswers(false)
     }
   }
+
+  async function handleGradeDescriptiveAnswers() {
+    if (!apiBaseUrl || !selectedAttemptId) {
+      setGradingError('Select a submitted attempt first.')
+      return
+    }
+
+    setIsGrading(true)
+    setGradingError(null)
+    setGradingMessage(null)
+
+    try {
+      await ensureCsrfToken(apiBaseUrl)
+
+      const response = await fetch(
+        `${apiBaseUrl}/api/teacher/attempts/${selectedAttemptId}/grade-descriptive`,
+        {
+          method: 'POST',
+          credentials: 'include',
+          headers: getCsrfHeaders(),
+        },
+      )
+
+      if (!response.ok) {
+        throw new Error(
+          await extractErrorMessage(
+            response,
+            'Failed to generate AI grading suggestions.',
+          ),
+        )
+      }
+
+      const updatedAnswers = (await response.json()) as AttemptAnswers
+      setAttemptAnswers(updatedAnswers)
+      setGradeValues(getInitialGradeValues(updatedAnswers.answers))
+      setGradingMessage(
+        'AI suggestions are ready. Review or change each score, then save the final grade.',
+      )
+    } catch (error) {
+      setGradingError(
+        error instanceof Error
+          ? error.message
+          : 'Failed to generate AI grading suggestions.',
+      )
+    } finally {
+      setIsGrading(false)
+    }
+  }
+
+  async function handleSaveFinalGrade(answer: QuestionAnswer) {
+    if (!apiBaseUrl || !selectedAttemptId) {
+      setGradingError('Select a submitted attempt first.')
+      return
+    }
+
+    const rawScore = gradeValues[answer.questionId]
+
+    if (rawScore === undefined || rawScore.trim() === '') {
+      setGradingError('Enter a score before saving.')
+      return
+    }
+
+    const awardedPoints = Number(rawScore)
+
+    if (
+      !Number.isInteger(awardedPoints) ||
+      awardedPoints < 0 ||
+      awardedPoints > answer.points
+    ) {
+      setGradingError(
+        `Enter a whole number from 0 to ${answer.points}.`,
+      )
+      return
+    }
+
+    setSavingGradeQuestionId(answer.questionId)
+    setGradingError(null)
+    setGradingMessage(null)
+
+    try {
+      await ensureCsrfToken(apiBaseUrl)
+
+      const response = await fetch(
+        `${apiBaseUrl}/api/teacher/attempts/${selectedAttemptId}/answers/${answer.questionId}/grade`,
+        {
+          method: 'PUT',
+          credentials: 'include',
+          headers: {
+            'Content-Type': 'application/json',
+            ...getCsrfHeaders(),
+          },
+          body: JSON.stringify({ awardedPoints }),
+        },
+      )
+
+      if (!response.ok) {
+        throw new Error(
+          await extractErrorMessage(
+            response,
+            'Failed to save the final grade.',
+          ),
+        )
+      }
+
+      const updatedAnswers = (await response.json()) as AttemptAnswers
+      setAttemptAnswers(updatedAnswers)
+      setAttempts((currentAttempts) =>
+        currentAttempts.map((attempt) =>
+          attempt.attemptId === updatedAnswers.attempt.attemptId
+            ? updatedAnswers.attempt
+            : attempt,
+        ),
+      )
+      setGradingMessage('Final grade saved.')
+    } catch (error) {
+      setGradingError(
+        error instanceof Error
+          ? error.message
+          : 'Failed to save the final grade.',
+      )
+    } finally {
+      setSavingGradeQuestionId(null)
+    }
+  }
+
+  const hasDescriptiveAnswers =
+    attemptAnswers?.answers.some(
+      (answer) => answer.questionType === 'DESCRIPTIVE',
+    ) ?? false
+
+  const attemptCanBeGraded =
+    attemptAnswers?.attempt.status !== 'IN_PROGRESS'
 
   return (
     <section className="panel" aria-labelledby="teacher-results-heading">
@@ -250,6 +417,44 @@ function TeacherResultsPanel({ exams }: Props) {
             Answers from {attemptAnswers.attempt.studentName}
           </h3>
 
+          {hasDescriptiveAnswers && (
+            <div className="field">
+              <button
+                className="primary-button"
+                type="button"
+                disabled={
+                  isGrading ||
+                  savingGradeQuestionId !== null ||
+                  !attemptCanBeGraded
+                }
+                onClick={() => void handleGradeDescriptiveAnswers()}
+              >
+                {isGrading
+                  ? 'Generating suggestions...'
+                  : 'Generate AI grading suggestions'}
+              </button>
+
+              {!attemptCanBeGraded && (
+                <p className="field-hint">
+                  AI grading is available after the student submits the
+                  attempt.
+                </p>
+              )}
+            </div>
+          )}
+
+          {gradingError && (
+            <p className="alert alert--error" role="alert">
+              {gradingError}
+            </p>
+          )}
+
+          {gradingMessage && (
+            <p className="alert alert--success" role="status">
+              {gradingMessage}
+            </p>
+          )}
+
           <ol className="question-list">
             {attemptAnswers.answers.map((answer) => (
               <li className="question-card" key={answer.questionId}>
@@ -272,6 +477,9 @@ function TeacherResultsPanel({ exams }: Props) {
                       C. {answer.choiceC ?? '—'} <br />
                       D. {answer.choiceD ?? '—'}
                     </p>
+                    <p>
+                      Points: {answer.awardedPoints ?? '—'} / {answer.points}
+                    </p>
                   </div>
                 ) : (
                   <div>
@@ -282,12 +490,71 @@ function TeacherResultsPanel({ exams }: Props) {
                     <p>
                       Model answer: {answer.modelAnswer ?? 'Not provided.'}
                     </p>
+
+                    <p>
+                      AI suggested score:{' '}
+                      {answer.aiSuggestedPoints === null
+                        ? 'Not graded yet'
+                        : `${answer.aiSuggestedPoints} / ${answer.points}`}
+                    </p>
+
+                    {answer.aiFeedback && (
+                      <p>AI feedback: {answer.aiFeedback}</p>
+                    )}
+
+                    {answer.aiGradedAt && (
+                      <p>
+                        AI suggestion generated:{' '}
+                        {formatDate(answer.aiGradedAt)}
+                      </p>
+                    )}
+
+                    <p>
+                      Saved teacher score:{' '}
+                      {answer.awardedPoints === null
+                        ? 'Not graded yet'
+                        : `${answer.awardedPoints} / ${answer.points}`}
+                    </p>
+
+                    <div className="field">
+                      <label htmlFor={`final-grade-${answer.questionId}`}>
+                        Teacher’s final score (0 to {answer.points})
+                      </label>
+                      <input
+                        id={`final-grade-${answer.questionId}`}
+                        type="number"
+                        min={0}
+                        max={answer.points}
+                        step={1}
+                        value={gradeValues[answer.questionId] ?? ''}
+                        disabled={
+                          !attemptCanBeGraded ||
+                          savingGradeQuestionId !== null
+                        }
+                        onChange={(event) =>
+                          setGradeValues((current) => ({
+                            ...current,
+                            [answer.questionId]: event.target.value,
+                          }))
+                        }
+                      />
+                    </div>
+
+                    <button
+                      className="primary-button"
+                      type="button"
+                      disabled={
+                        !attemptCanBeGraded ||
+                        savingGradeQuestionId !== null
+                      }
+                      onClick={() => void handleSaveFinalGrade(answer)}
+                    >
+                      {savingGradeQuestionId === answer.questionId
+                        ? 'Saving grade...'
+                        : 'Save final grade'}
+                    </button>
                   </div>
                 )}
-
-                <p>
-                  Points: {answer.awardedPoints ?? '—'} / {answer.points}
-                </p>
               </li>
             ))}
           </ol>
