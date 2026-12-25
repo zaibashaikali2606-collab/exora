@@ -4,6 +4,7 @@ import './App.css'
 import AdminDashboardPage from './AdminDashboardPage'
 import LoginPage from './LoginPage'
 import StudentHomePage from './StudentHomePage'
+import TeacherClassroomsPanel from './TeacherClassroomsPanel'
 import StudentRegisterPage from './StudentRegisterPage'
 import {
   ensureCsrfToken,
@@ -660,6 +661,9 @@ function App() {
 
   const teacherStudioView = (
         <div className="exam-layout">
+          {authenticatedUser?.role === 'TEACHER' && (
+            <TeacherClassroomsPanel exams={exams} />
+          )}
           <section className="panel" aria-labelledby="create-exam-heading">
             <h2 id="create-exam-heading">Create Exam</h2>
 

@@ -1,4 +1,3 @@
-
 package com.exora.backend.service;
 
 import java.time.Instant;
@@ -31,25 +30,26 @@ public class ExamAttemptService {
     private final UserRepository userRepository;
     private final QuestionRepository questionRepository;
     private final StudentAnswerRepository answerRepository;
+    private final ClassroomService classroomService;
 
     public ExamAttemptService(
             ExamAttemptRepository attemptRepository,
             ExamRepository examRepository,
             UserRepository userRepository,
             QuestionRepository questionRepository,
-            StudentAnswerRepository answerRepository) {
+            StudentAnswerRepository answerRepository,
+            ClassroomService classroomService) {
 
         this.attemptRepository = attemptRepository;
         this.examRepository = examRepository;
         this.userRepository = userRepository;
         this.questionRepository = questionRepository;
         this.answerRepository = answerRepository;
+        this.classroomService = classroomService;
     }
 
-    // Start a new attempt or resume an existing active attempt
     @Transactional
     public ExamAttempt startAttempt(UUID examId, Long studentId) {
-
         User student = userRepository.findById(studentId)
                 .orElseThrow(() ->
                         new IllegalArgumentException("Student not found."));
@@ -67,6 +67,8 @@ public class ExamAttemptService {
             throw new IllegalArgumentException(
                     "This exam is not available.");
         }
+
+        classroomService.requireStudentAssignment(studentId, examId);
 
         Optional<ExamAttempt> activeAttempt =
                 attemptRepository
@@ -105,7 +107,6 @@ public class ExamAttemptService {
         }
 
         Instant startedAt = Instant.now();
-
         Instant expiresAt = startedAt.plus(
                 exam.getDurationMinutes(),
                 ChronoUnit.MINUTES
@@ -121,11 +122,12 @@ public class ExamAttemptService {
         return attemptRepository.save(attempt);
     }
 
-    // Retrieve an existing attempt and resume its original timer
     @Transactional
     public Optional<ExamAttempt> findActiveAttempt(
             UUID examId,
             Long studentId) {
+
+        classroomService.requireStudentAssignment(studentId, examId);
 
         Optional<ExamAttempt> activeAttempt =
                 attemptRepository
@@ -150,7 +152,6 @@ public class ExamAttemptService {
         return activeAttempt;
     }
 
-    // Save or update a student's answer
     @Transactional
     public StudentAnswer saveAnswer(
             UUID attemptId,
@@ -164,6 +165,11 @@ public class ExamAttemptService {
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Exam attempt not found."));
+
+        classroomService.requireStudentAssignment(
+                studentId,
+                attempt.getExam().getId()
+        );
 
         if (attempt.getStatus() != ExamAttempt.Status.IN_PROGRESS) {
             throw new IllegalStateException(
@@ -186,7 +192,6 @@ public class ExamAttemptService {
         }
 
         if (question.getQuestionType() == Question.QuestionType.MCQ) {
-
             if (selectedChoice == null) {
                 throw new IllegalArgumentException(
                         "Please select an MCQ answer.");
@@ -212,9 +217,7 @@ public class ExamAttemptService {
             }
 
             answerText = null;
-
         } else {
-
             if (answerText == null || answerText.isBlank()) {
                 throw new IllegalArgumentException(
                         "Please enter your descriptive answer.");
@@ -251,7 +254,6 @@ public class ExamAttemptService {
         return answerRepository.save(answer);
     }
 
-    // Submit an exam and calculate MCQ marks
     @Transactional
     public ExamAttempt submitAttempt(
             UUID attemptId,
@@ -262,6 +264,11 @@ public class ExamAttemptService {
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Exam attempt not found."));
+
+        classroomService.requireStudentAssignment(
+                studentId,
+                attempt.getExam().getId()
+        );
 
         if (attempt.getStatus() != ExamAttempt.Status.IN_PROGRESS) {
             throw new IllegalStateException(
@@ -285,7 +292,6 @@ public class ExamAttemptService {
         int marksObtained = 0;
 
         for (Question question : questions) {
-
             totalMarks += question.getPoints();
 
             StudentAnswer answer = answers.stream()
@@ -306,10 +312,8 @@ public class ExamAttemptService {
                                 .equals(answer.getSelectedChoice());
 
                 int awarded = correct ? question.getPoints() : 0;
-
                 answer.setAwardedPoints(awarded);
                 marksObtained += awarded;
-
             } else {
                 // Descriptive answers await AI evaluation.
                 answer.setAwardedPoints(0);

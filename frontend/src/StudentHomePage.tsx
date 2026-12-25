@@ -1,16 +1,18 @@
-
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   fetchPublishedExams,
+  fetchStudentClassrooms,
   fetchStudentExamQuestions,
   fetchActiveExamAttempt,
   getApiBaseUrl,
+  joinStudentClassroom,
   logoutAccount,
   startExamAttempt,
   saveExamAnswer,
   submitExamAttempt,
   type AuthenticatedUser,
   type PublishedExam,
+  type StudentClassroom,
   type StudentQuestion,
   type ExamAttemptResponse,
 } from './lib/authApi'
@@ -29,6 +31,13 @@ function StudentHomePage({ student, onSignedOut }: StudentHomePageProps) {
   const [exams, setExams] = useState<PublishedExam[]>([])
   const [isLoadingExams, setIsLoadingExams] = useState(true)
   const [examError, setExamError] = useState<string | null>(null)
+
+  const [classrooms, setClassrooms] = useState<StudentClassroom[]>([])
+  const [isLoadingClassrooms, setIsLoadingClassrooms] = useState(true)
+  const [joinCode, setJoinCode] = useState('')
+  const [isJoiningClassroom, setIsJoiningClassroom] = useState(false)
+  const [classroomError, setClassroomError] = useState<string | null>(null)
+  const [classroomSuccess, setClassroomSuccess] = useState<string | null>(null)
 
   const [selectedExam, setSelectedExam] = useState<PublishedExam | null>(null)
   const [questions, setQuestions] = useState<StudentQuestion[]>([])
@@ -84,6 +93,108 @@ function StudentHomePage({ student, onSignedOut }: StudentHomePageProps) {
     }
   }, [apiBaseUrl])
 
+  useEffect(() => {
+    let isActive = true
+
+    async function loadClassrooms() {
+      if (!apiBaseUrl) {
+        setClassroomError('API base URL is not configured.')
+        setIsLoadingClassrooms(false)
+        return
+      }
+
+      try {
+        const joinedClassrooms = await fetchStudentClassrooms(apiBaseUrl)
+
+        if (isActive) {
+          setClassrooms(joinedClassrooms)
+          setClassroomError(null)
+        }
+      } catch (error) {
+        if (isActive) {
+          setClassroomError(
+            error instanceof Error
+              ? error.message
+              : 'Failed to load your classrooms.',
+          )
+        }
+      } finally {
+        if (isActive) {
+          setIsLoadingClassrooms(false)
+        }
+      }
+    }
+
+    loadClassrooms()
+
+    return () => {
+      isActive = false
+    }
+  }, [apiBaseUrl])
+
+  async function handleJoinClassroom(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+
+    if (isJoiningClassroom) {
+      return
+    }
+
+    if (!apiBaseUrl) {
+      setClassroomError('API base URL is not configured.')
+      return
+    }
+
+    const normalizedCode = joinCode.trim().toUpperCase()
+
+    if (normalizedCode.length !== 8) {
+      setClassroomError('Enter the 8-character join code from your teacher.')
+      setClassroomSuccess(null)
+      return
+    }
+
+    setIsJoiningClassroom(true)
+    setClassroomError(null)
+    setClassroomSuccess(null)
+
+    try {
+      const joinedClassroom = await joinStudentClassroom(
+        apiBaseUrl,
+        normalizedCode,
+      )
+
+      setClassrooms((currentClassrooms) => {
+        if (currentClassrooms.some((classroom) => classroom.id === joinedClassroom.id)) {
+          return currentClassrooms
+        }
+
+        return [joinedClassroom, ...currentClassrooms]
+      })
+
+      setJoinCode('')
+      setClassroomSuccess(`You joined ${joinedClassroom.name}.`)
+
+      try {
+        const publishedExams = await fetchPublishedExams(apiBaseUrl)
+        setExams(publishedExams)
+        setExamError(null)
+      } catch (error) {
+        setExamError(
+          error instanceof Error
+            ? error.message
+            : 'Joined the classroom, but could not refresh exams.',
+        )
+      }
+    } catch (error) {
+      setClassroomError(
+        error instanceof Error
+          ? error.message
+          : 'Failed to join classroom.',
+      )
+    } finally {
+      setIsJoiningClassroom(false)
+    }
+  }
+
   async function handleStartExam(exam: PublishedExam) {
     if (!apiBaseUrl) {
       setQuestionError('API base URL is not configured.')
@@ -105,7 +216,6 @@ function StudentHomePage({ student, onSignedOut }: StudentHomePageProps) {
     submissionStarted.current = false
 
     try {
-      // Check for an existing attempt before creating a new one.
       const activeAttempt = await fetchActiveExamAttempt(
         apiBaseUrl,
         exam.id,
@@ -233,7 +343,6 @@ function StudentHomePage({ student, onSignedOut }: StudentHomePageProps) {
     setSubmitError(null)
 
     try {
-      // Wait for all pending answer saves before submitting.
       await Promise.all([...pendingSaves.current.values()])
 
       const submittedAttempt = await submitExamAttempt(
@@ -258,8 +367,6 @@ function StudentHomePage({ student, onSignedOut }: StudentHomePageProps) {
     }
   }
 
-  // Countdown is calculated from the backend expiry timestamp.
-  // Refreshing the page does not restart the timer.
   useEffect(() => {
     if (!attempt || attempt.status !== 'IN_PROGRESS') {
       return
@@ -283,7 +390,6 @@ function StudentHomePage({ student, onSignedOut }: StudentHomePageProps) {
     return () => window.clearInterval(interval)
   }, [attempt])
 
-  // Automatically submit when the actual backend deadline has passed.
   useEffect(() => {
     if (
       !attempt ||
@@ -403,24 +509,104 @@ function StudentHomePage({ student, onSignedOut }: StudentHomePageProps) {
         )}
       </section>
 
+      {!selectedExam && (
+        <section
+          className="panel auth-panel"
+          aria-labelledby="student-classrooms-heading"
+        >
+          <div className="panel-header">
+            <h2 id="student-classrooms-heading">Your Classrooms</h2>
+          </div>
+
+          <p className="panel-subtitle">
+            Enter the join code given to you by your teacher.
+          </p>
+
+          <form onSubmit={handleJoinClassroom}>
+            <div className="field">
+              <label htmlFor="classroom-join-code">Classroom join code</label>
+              <input
+                id="classroom-join-code"
+                name="joinCode"
+                type="text"
+                value={joinCode}
+                onChange={(event) => {
+                  setJoinCode(event.target.value.toUpperCase())
+                  setClassroomError(null)
+                  setClassroomSuccess(null)
+                }}
+                maxLength={8}
+                minLength={8}
+                autoComplete="off"
+                placeholder="8-character code"
+                disabled={isJoiningClassroom}
+                required
+              />
+            </div>
+
+            <div className="form-actions">
+              <button
+                type="submit"
+                className="primary-button"
+                disabled={isJoiningClassroom || joinCode.trim().length !== 8}
+              >
+                {isJoiningClassroom ? 'Joining...' : 'Join Classroom'}
+              </button>
+            </div>
+          </form>
+
+          {classroomError && (
+            <p className="alert alert--error" role="alert">
+              {classroomError}
+            </p>
+          )}
+
+          {classroomSuccess && (
+            <p className="alert alert--success" role="status">
+              {classroomSuccess}
+            </p>
+          )}
+
+          {isLoadingClassrooms && (
+            <p role="status">Loading your classrooms...</p>
+          )}
+
+          {!isLoadingClassrooms && classrooms.length === 0 && (
+            <p className="panel-subtitle">
+              You haven’t joined a classroom yet.
+            </p>
+          )}
+
+          {!isLoadingClassrooms && classrooms.length > 0 && (
+            <ul className="question-list">
+              {classrooms.map((classroom) => (
+                <li className="question-card" key={classroom.id}>
+                  {classroom.name}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      )}
+
       <section
         className="panel auth-panel"
         aria-labelledby="published-exams-heading"
       >
         <div className="panel-header">
           <h2 id="published-exams-heading">
-            {selectedExam ? selectedExam.title : 'Published Exams'}
+            {selectedExam ? selectedExam.title : 'Assigned Exams'}
           </h2>
         </div>
 
         {!selectedExam && (
           <>
             <p className="panel-subtitle">
-              Exams made available by your teachers will appear here.
+              Exams assigned to your classrooms appear here.
             </p>
 
             {isLoadingExams && (
-              <p role="status">Loading published exams...</p>
+              <p role="status">Loading assigned exams...</p>
             )}
 
             {examError && (
@@ -431,8 +617,8 @@ function StudentHomePage({ student, onSignedOut }: StudentHomePageProps) {
 
             {!isLoadingExams && !examError && exams.length === 0 && (
               <p className="panel-subtitle">
-                No published exams are available right now. Please check again
-                later.
+                No assigned exams are available right now. Join a classroom or
+                check again later.
               </p>
             )}
 
@@ -491,7 +677,7 @@ function StudentHomePage({ student, onSignedOut }: StudentHomePageProps) {
                 onClick={handleBackToExams}
                 disabled={isLoadingQuestions || isSubmitting || !!attempt}
               >
-                Back to Published Exams
+                Back to Assigned Exams
               </button>
             )}
 
@@ -641,7 +827,7 @@ function StudentHomePage({ student, onSignedOut }: StudentHomePageProps) {
                   className="primary-button"
                   onClick={handleBackToExams}
                 >
-                  Back to Published Exams
+                  Back to Assigned Exams
                 </button>
               </section>
             )}

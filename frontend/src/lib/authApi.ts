@@ -1,4 +1,3 @@
-
 export type UserRole = 'STUDENT' | 'TEACHER' | 'ADMIN'
 
 export interface AuthenticatedUser {
@@ -22,6 +21,26 @@ export interface TeacherAccount {
   email: string
   role: UserRole
   createdAt: string
+}
+
+export interface TeacherClassroom {
+  id: string
+  name: string
+  joinCode: string
+  createdAt: string
+}
+
+export interface StudentClassroom {
+  id: string
+  name: string
+}
+
+export interface ExamAssignment {
+  id: string
+  classroomId: string
+  examId: string
+  examTitle: string
+  assignedAt: string
 }
 
 export interface PublishedExam {
@@ -266,6 +285,154 @@ export async function fetchTeacherAccounts(
   }
 
   return data as TeacherAccount[]
+}
+
+export async function fetchTeacherClassrooms(
+  apiBaseUrl: string,
+): Promise<TeacherClassroom[]> {
+  const response = await fetch(`${apiBaseUrl}/api/teacher/classrooms`, {
+    credentials: 'include',
+  })
+
+  if (!response.ok) {
+    throw new Error(
+      await extractErrorMessage(response, 'Failed to load classrooms'),
+    )
+  }
+
+  const data: unknown = await response.json()
+
+  if (!Array.isArray(data)) {
+    throw new Error('Unexpected response format when loading classrooms.')
+  }
+
+  return data as TeacherClassroom[]
+}
+
+export async function createTeacherClassroom(
+  apiBaseUrl: string,
+  name: string,
+): Promise<TeacherClassroom> {
+  await ensureCsrfToken(apiBaseUrl)
+
+  const response = await fetch(`${apiBaseUrl}/api/teacher/classrooms`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      ...getCsrfHeaders(),
+    },
+    body: JSON.stringify({ name }),
+  })
+
+  if (!response.ok) {
+    throw new Error(
+      await extractErrorMessage(response, 'Failed to create classroom'),
+    )
+  }
+
+  return (await response.json()) as TeacherClassroom
+}
+
+export async function fetchClassroomAssignments(
+  apiBaseUrl: string,
+  classroomId: string,
+): Promise<ExamAssignment[]> {
+  const response = await fetch(
+    `${apiBaseUrl}/api/teacher/classrooms/${classroomId}/exams`,
+    {
+      credentials: 'include',
+    },
+  )
+
+  if (!response.ok) {
+    throw new Error(
+      await extractErrorMessage(response, 'Failed to load assigned exams'),
+    )
+  }
+
+  const data: unknown = await response.json()
+
+  if (!Array.isArray(data)) {
+    throw new Error('Unexpected response format when loading assigned exams.')
+  }
+
+  return data as ExamAssignment[]
+}
+
+export async function assignExamToClassroom(
+  apiBaseUrl: string,
+  classroomId: string,
+  examId: string,
+): Promise<ExamAssignment> {
+  await ensureCsrfToken(apiBaseUrl)
+
+  const response = await fetch(
+    `${apiBaseUrl}/api/teacher/classrooms/${classroomId}/exams/${examId}`,
+    {
+      method: 'POST',
+      credentials: 'include',
+      headers: getCsrfHeaders(),
+    },
+  )
+
+  if (!response.ok) {
+    throw new Error(
+      await extractErrorMessage(response, 'Failed to assign exam'),
+    )
+  }
+
+  return (await response.json()) as ExamAssignment
+}
+
+export async function fetchStudentClassrooms(
+  apiBaseUrl: string,
+): Promise<StudentClassroom[]> {
+  const response = await fetch(`${apiBaseUrl}/api/student/classrooms`, {
+    credentials: 'include',
+  })
+
+  if (!response.ok) {
+    throw new Error(
+      await extractErrorMessage(response, 'Failed to load your classrooms'),
+    )
+  }
+
+  const data: unknown = await response.json()
+
+  if (!Array.isArray(data)) {
+    throw new Error('Unexpected response format when loading classrooms.')
+  }
+
+  return data as StudentClassroom[]
+}
+
+export async function joinStudentClassroom(
+  apiBaseUrl: string,
+  joinCode: string,
+): Promise<StudentClassroom> {
+  await ensureCsrfToken(apiBaseUrl)
+
+  const response = await fetch(
+    `${apiBaseUrl}/api/student/classrooms/join`,
+    {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getCsrfHeaders(),
+      },
+      body: JSON.stringify({ joinCode }),
+    },
+  )
+
+  if (!response.ok) {
+    throw new Error(
+      await extractErrorMessage(response, 'Failed to join classroom'),
+    )
+  }
+
+  return (await response.json()) as StudentClassroom
 }
 
 export async function fetchPublishedExams(

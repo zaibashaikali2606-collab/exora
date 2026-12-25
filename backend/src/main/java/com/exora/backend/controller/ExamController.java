@@ -1,10 +1,12 @@
 package com.exora.backend.controller;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -12,8 +14,10 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.exora.backend.entity.Exam;
+import com.exora.backend.service.AuthService;
 import com.exora.backend.service.ExamService;
 
 import jakarta.validation.Valid;
@@ -33,9 +37,25 @@ public class ExamController {
         this.examService = examService;
     }
 
+    private AuthService.AuthenticatedUser getCurrentUser(
+            Authentication authentication) {
+        if (authentication == null
+                || !(authentication.getPrincipal()
+                instanceof AuthService.AuthenticatedUser user)) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Please sign in to manage exams."
+            );
+        }
+        return user;
+    }
+
     @PostMapping
-    public ResponseEntity<Exam> createExam(
-            @Valid @RequestBody CreateExamRequest request) {
+    public ResponseEntity<ExamResponse> createExam(
+            @Valid @RequestBody CreateExamRequest request,
+            Authentication authentication) {
+
+        AuthService.AuthenticatedUser user = getCurrentUser(authentication);
 
         Integer attemptLimit = request.attemptLimit() == null
                 ? 1
@@ -45,30 +65,47 @@ public class ExamController {
                 request.title(),
                 request.description(),
                 request.durationMinutes(),
-                attemptLimit
+                attemptLimit,
+                user.getId()
         );
 
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(createdExam);
+                .body(ExamResponse.from(createdExam));
     }
 
     @GetMapping
-    public ResponseEntity<List<Exam>> getAllExams() {
-        return ResponseEntity.ok(examService.getAllExams());
+    public ResponseEntity<List<ExamResponse>> getAllExams(
+            Authentication authentication) {
+
+        AuthService.AuthenticatedUser user = getCurrentUser(authentication);
+
+        List<ExamResponse> exams = examService
+                .getExamsForUser(user.getId(), user.getRole())
+                .stream()
+                .map(ExamResponse::from)
+                .toList();
+
+        return ResponseEntity.ok(exams);
     }
 
     @PatchMapping("/{examId}/publish")
-    public ResponseEntity<Exam> publishExam(
-            @PathVariable UUID examId) {
+    public ResponseEntity<ExamResponse> publishExam(
+            @PathVariable UUID examId,
+            Authentication authentication) {
 
-        return ResponseEntity.ok(
-                examService.publishExam(examId)
+        AuthService.AuthenticatedUser user = getCurrentUser(authentication);
+
+        Exam publishedExam = examService.publishExam(
+                examId,
+                user.getId(),
+                user.getRole()
         );
+
+        return ResponseEntity.ok(ExamResponse.from(publishedExam));
     }
 
     public record CreateExamRequest(
-
             @NotBlank
             @Size(max = 150)
             String title,
@@ -84,8 +121,30 @@ public class ExamController {
             @Min(1)
             @Max(10)
             Integer attemptLimit
-
     ) {
     }
-}
 
+    public record ExamResponse(
+            UUID id,
+            String title,
+            String description,
+            Integer durationMinutes,
+            Integer attemptLimit,
+            String status,
+            Instant createdAt,
+            Instant updatedAt
+    ) {
+        public static ExamResponse from(Exam exam) {
+            return new ExamResponse(
+                    exam.getId(),
+                    exam.getTitle(),
+                    exam.getDescription(),
+                    exam.getDurationMinutes(),
+                    exam.getAttemptLimit(),
+                    exam.getStatus().name(),
+                    exam.getCreatedAt(),
+                    exam.getUpdatedAt()
+            );
+        }
+    }
+}
