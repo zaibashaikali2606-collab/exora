@@ -1,3 +1,4 @@
+import TeacherResultsPanel from './TeacherResultsPanel'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import './App.css'
@@ -664,6 +665,9 @@ function App() {
           {authenticatedUser?.role === 'TEACHER' && (
             <TeacherClassroomsPanel exams={exams} />
           )}
+          {authenticatedUser?.role === 'TEACHER' && (
+  <TeacherResultsPanel exams={exams} />
+)}
           <section className="panel" aria-labelledby="create-exam-heading">
             <h2 id="create-exam-heading">Create Exam</h2>
 

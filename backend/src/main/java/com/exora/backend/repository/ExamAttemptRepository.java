@@ -1,4 +1,3 @@
-
 package com.exora.backend.repository;
 
 import java.util.List;
@@ -33,8 +32,13 @@ public interface ExamAttemptRepository
             UUID examId,
             ExamAttempt.Status status
     );
+
     long countByStudent_IdAndExam_Id(
-        Long studentId,
-        UUID examId
+            Long studentId,
+            UUID examId
+    );
+
+    List<ExamAttempt> findByExam_IdOrderByStartedAtDesc(
+            UUID examId
     );
 }
