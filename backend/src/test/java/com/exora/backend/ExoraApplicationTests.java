@@ -7,10 +7,15 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 
 import com.exora.backend.repository.ExamRepository;
+import com.exora.backend.repository.ClassroomRepository;
+import com.exora.backend.repository.ClassroomEnrollmentRepository;
+import com.exora.backend.repository.ExamAssignmentRepository;
 import com.exora.backend.repository.QuestionRepository;
 import com.exora.backend.repository.UserRepository;
 import com.exora.backend.repository.ExamAttemptRepository;
 import com.exora.backend.repository.StudentAnswerRepository;
+import com.exora.backend.repository.ExamAttemptEventRepository;
+
 
 @SpringBootTest
 @TestPropertySource(properties = {
@@ -20,7 +25,9 @@ class ExoraApplicationTests {
     @MockitoBean
     private StudentAnswerRepository studentAnswerRepository;
     @MockitoBean
-    private ExamAttemptRepository examAttemptRepository;
+    private ExamAttemptRepository examAttemptRepository;@MockitoBean
+    private ExamAttemptEventRepository examAttemptEventRepository;
+
 
     @MockitoBean
     private UserRepository userRepository;
@@ -30,6 +37,15 @@ class ExoraApplicationTests {
 
     @MockitoBean
     private QuestionRepository questionRepository;
+
+    @MockitoBean
+    private ClassroomRepository classroomRepository;
+
+    @MockitoBean
+    private ClassroomEnrollmentRepository classroomEnrollmentRepository;
+
+    @MockitoBean
+    private ExamAssignmentRepository examAssignmentRepository;
 
     @Test
     void contextLoads() {

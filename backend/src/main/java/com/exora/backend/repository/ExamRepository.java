@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.exora.backend.entity.Exam;
@@ -21,4 +22,6 @@ public interface ExamRepository extends JpaRepository<Exam, UUID> {
 
     Optional<Exam> findByIdAndTeacher_Id(UUID examId, Long teacherId);
     List<Exam> findByTeacherIsNullOrderByCreatedAtDesc();
+    @EntityGraph(attributePaths = {"teacher"})
+    List<Exam> findAllByOrderByCreatedAtDesc();
 }

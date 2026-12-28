@@ -668,20 +668,24 @@ class AuthControllerTest {
             UUID.randomUUID()
         );
 
-        when(examService.getAllExams())
+        when(examService.getExamsForUser(20L, Role.TEACHER))
             .thenReturn(List.of(createdExam));
 
-        // IMPORTANT: Controller calls the four-argument method.
+        // Controller passes the authenticated teacher's database ID.
         // The default attempt limit is 1.
         when(examService.createExam(
             "Midterm Physics",
             "Mechanics & Optics",
             60,
-            1
+            1,
+            20L
         )).thenReturn(createdExam);
 
-        when(examService.publishExam(examId))
-            .thenReturn(publishedExam);
+        when(examService.publishExam(
+            examId,
+            20L,
+            Role.TEACHER
+        )).thenReturn(publishedExam);
 
         when(questionService.createQuestion(
             eq(examId),
@@ -695,11 +699,16 @@ class AuthControllerTest {
             any(),
             any(),
             anyInt(),
-            anyInt()
+            anyInt(),
+            eq(20L),
+            eq(Role.TEACHER)
         )).thenReturn(savedQuestion);
 
-        when(questionService.getQuestionsByExamId(examId))
-            .thenReturn(List.of(savedQuestion));
+        when(questionService.getQuestionsByExamId(
+            examId,
+            20L,
+            Role.TEACHER
+        )).thenReturn(List.of(savedQuestion));
 
         Cookie xsrfCookie = fetchXsrfCookie();
 
