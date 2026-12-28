@@ -22,6 +22,18 @@ export interface TeacherAccount {
   role: UserRole
   createdAt: string
 }
+export interface AdminExam {
+  id: string
+  title: string
+  description: string | null
+  status: string
+  durationMinutes: number
+  attemptLimit: number
+  createdAt: string
+  teacherId: number | null
+  teacherName: string
+  teacherEmail: string | null
+}
 
 export interface TeacherClassroom {
   id: string
@@ -286,7 +298,27 @@ export async function fetchTeacherAccounts(
 
   return data as TeacherAccount[]
 }
+export async function fetchAdminExams(
+  apiBaseUrl: string,
+): Promise<AdminExam[]> {
+  const response = await fetch(`${apiBaseUrl}/api/admin/exams`, {
+    credentials: 'include',
+  })
 
+  if (!response.ok) {
+    throw new Error(
+      await extractErrorMessage(response, 'Failed to load exams'),
+    )
+  }
+
+  const data: unknown = await response.json()
+
+  if (!Array.isArray(data)) {
+    throw new Error('Unexpected response format when loading exams.')
+  }
+
+  return data as AdminExam[]
+}
 export async function fetchTeacherClassrooms(
   apiBaseUrl: string,
 ): Promise<TeacherClassroom[]> {
@@ -592,7 +624,42 @@ export async function submitExamAttempt(
 
   return (await response.json()) as ExamAttemptResponse
 }
+export type MonitoringEventType = 'TAB_HIDDEN' | 'WINDOW_BLUR'
 
+export interface MonitoringEventResponse {
+  eventId: string
+  eventType: MonitoringEventType
+  occurredAt: string
+}
+
+export async function recordMonitoringEvent(
+  apiBaseUrl: string,
+  attemptId: string,
+  eventType: MonitoringEventType,
+): Promise<MonitoringEventResponse> {
+  await ensureCsrfToken(apiBaseUrl)
+
+  const response = await fetch(
+    `${apiBaseUrl}/api/student/attempts/${attemptId}/monitoring-events`,
+    {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        ...getCsrfHeaders(),
+      },
+      body: JSON.stringify({ eventType }),
+    },
+  )
+
+  if (!response.ok) {
+    throw new Error(
+      await extractErrorMessage(response, 'Failed to record monitoring event'),
+    )
+  }
+
+  return (await response.json()) as MonitoringEventResponse
+}
 export function getHomePathForRole(role: UserRole): string {
   switch (role) {
     case 'ADMIN':

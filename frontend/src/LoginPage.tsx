@@ -1,4 +1,3 @@
-
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -24,6 +23,7 @@ function LoginPage({
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
 
@@ -74,11 +74,7 @@ function LoginPage({
     setIsSubmitting(true)
 
     try {
-      const user = await loginAccount(
-        apiBaseUrl,
-        trimmedEmail,
-        password,
-      )
+      const user = await loginAccount(apiBaseUrl, trimmedEmail, password)
 
       setPassword('')
       onLoginSuccess(user)
@@ -93,104 +89,174 @@ function LoginPage({
     }
   }
 
+  function clearMessages() {
+    setSubmitError(null)
+
+    if (notice && onDismissNotice) {
+      onDismissNotice()
+    }
+  }
+
   return (
-    <div className="exam-layout">
-      <section
-        className="panel auth-panel"
-        aria-labelledby="login-heading"
-      >
-        <h2 id="login-heading">Welcome Back to Exora</h2>
+    <main className="login-page">
+      <div className="login-shell">
 
-        <p className="panel-subtitle">
-          Sign in using your student, teacher, or administrator account.
-        </p>
+        <section className="login-brand" aria-label="About Exora">
 
-        {notice && !submitError && (
-          <p className="alert alert--success" role="status">
-            {notice}
+          <div className="login-brand__top">
+            <span className="login-brand__mark" aria-hidden="true">
+              E
+            </span>
+            <span className="login-brand__name">Exora</span>
+          </div>
+
+          <div className="login-brand__content">
+
+            <p className="login-brand__eyebrow">
+              SMART EXAMS. SMARTER EVALUATION.
+            </p>
+
+            <h1>Focus on what you’ve learned.</h1>
+
+            <p className="login-brand__description">
+              One focused place for students and educators to manage
+              exams, assignments, and results.
+            </p>
+
+            <div className="login-brand__features">
+              <div>
+                <span className="login-brand__feature-icon">✓</span>
+                <span>One account for your Exora role</span>
+              </div>
+
+              <div>
+                <span className="login-brand__feature-icon">✓</span>
+                <span>Exams, classrooms, and results in one place</span>
+              </div>
+            </div>
+
+          </div>
+
+        </section>
+
+        <section className="login-card" aria-labelledby="login-heading">
+
+          <div className="login-card__topbar">
+
+            <div className="login-mobile-brand">
+              <span className="login-brand__mark">E</span>
+              <span className="login-brand__name">Exora</span>
+            </div>
+
+          </div>
+
+          <p className="login-card__eyebrow">
+            YOUR EXORA ACCOUNT
           </p>
-        )}
 
-        <form
-          className="exam-form"
-          onSubmit={handleSubmit}
-          noValidate
-        >
-          <div className="field">
-            <label htmlFor="login-email">
-              Email <span aria-hidden="true">*</span>
-            </label>
+          <h2 id="login-heading">Welcome back</h2>
 
-            <input
-              id="login-email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              maxLength={255}
-              value={email}
-              disabled={isSubmitting}
-              placeholder="name@example.com"
-              onChange={(event) => {
-                setEmail(event.target.value)
-                setSubmitError(null)
-                if (notice && onDismissNotice) onDismissNotice()
-              }}
-            />
-          </div>
+          <p className="login-card__subtitle">
+            Sign in to continue to your account.
+          </p>
 
-          <div className="field">
-            <label htmlFor="login-password">
-              Password <span aria-hidden="true">*</span>
-            </label>
-
-            <input
-              id="login-password"
-              name="password"
-              type="password"
-              autoComplete="current-password"
-              required
-              maxLength={72}
-              value={password}
-              disabled={isSubmitting}
-              placeholder="Enter your password"
-              onChange={(event) => {
-                setPassword(event.target.value)
-                setSubmitError(null)
-                if (notice && onDismissNotice) onDismissNotice()
-              }}
-            />
-          </div>
-
-          {submitError && (
-            <p className="alert alert--error" role="alert">
-              {submitError}
+          {notice && !submitError && (
+            <p className="login-alert login-alert--success" role="status">
+              {notice}
             </p>
           )}
 
-          <div className="form-actions">
+          <form
+            className="login-form"
+            onSubmit={handleSubmit}
+            noValidate
+          >
+
+            <div className="login-field">
+              <label htmlFor="login-email">Email address</label>
+
+              <input
+                id="login-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                maxLength={255}
+                value={email}
+                disabled={isSubmitting}
+                placeholder="name@example.com"
+                onChange={event => {
+                  setEmail(event.target.value)
+                  clearMessages()
+                }}
+              />
+            </div>
+
+            <div className="login-field">
+              <label htmlFor="login-password">Password</label>
+
+              <div className="login-password-wrap">
+                <input
+                  id="login-password"
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  required
+                  maxLength={72}
+                  value={password}
+                  disabled={isSubmitting}
+                  placeholder="Enter your password"
+                  onChange={event => {
+                    setPassword(event.target.value)
+                    clearMessages()
+                  }}
+                />
+
+                <button
+                  type="button"
+                  className="login-password-toggle"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  aria-pressed={showPassword}
+                  onClick={() => setShowPassword(visible => !visible)}
+                  disabled={isSubmitting}
+                >
+                  {showPassword ? 'Hide' : 'Show'}
+                </button>
+              </div>
+            </div>
+
+            {submitError && (
+              <p className="login-alert login-alert--error" role="alert">
+                {submitError}
+              </p>
+            )}
+
             <button
               type="submit"
-              className="primary-button"
+              className="login-submit"
               disabled={isSubmitting}
             >
-              {isSubmitting ? 'Signing in...' : 'Sign In'}
+              {isSubmitting ? 'Signing in…' : 'Sign in'}
+              {!isSubmitting && <span aria-hidden="true">→</span>}
             </button>
+
+          </form>
+
+          <div className="login-register">
+            <span>New student to Exora?</span>
+            <Link to="/register">
+              Create a student account
+            </Link>
           </div>
-        </form>
 
-        <p className="auth-switch-text">
-          New student?{' '}
-          <Link to="/register" className="auth-switch-link">
-            Register a student account
-          </Link>
-        </p>
+          <p className="login-card__note">
+            Teacher and administrator accounts are provided by your
+            Exora administrator.
+          </p>
 
-        <p className="panel-subtitle">
-          Teacher accounts are provided by your Exora administrator.
-        </p>
-      </section>
-    </div>
+        </section>
+      </div>
+    </main>
   )
 }
 

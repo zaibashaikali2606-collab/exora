@@ -9,6 +9,8 @@ interface StudentResult {
   marksObtained: number | null
   totalMarks: number | null
   gradingPending: boolean
+  resultsFinalized: boolean
+  resultsFinalizedAt: string | null
 }
 
 function formatDate(value: string | null) {
@@ -74,7 +76,7 @@ function StudentResultsPanel() {
       </div>
 
       <p className="panel-subtitle">
-        Your score appears after your teacher saves the final grades.
+        Your score appears only after your teacher officially declares the result.
       </p>
 
       {error && (
@@ -98,14 +100,23 @@ function StudentResultsPanel() {
               <h3>{result.examTitle}</h3>
               <p>Status: {result.status}</p>
 
-              {result.gradingPending ? (
-                <p role="status">Awaiting teacher grading</p>
-              ) : (
-                <p>
-                  Score: {result.marksObtained ?? 0} /{' '}
-                  {result.totalMarks ?? 0}
-                </p>
-              )}
+              {!result.resultsFinalized ? (
+  <p role="status">
+    {result.gradingPending
+      ? 'Awaiting teacher grading'
+      : 'Awaiting result declaration'}
+  </p>
+) : (
+  <>
+    <p>
+      Score: {result.marksObtained ?? 0} /{' '}
+      {result.totalMarks ?? 0}
+    </p>
+    <p>
+      Results declared: {formatDate(result.resultsFinalizedAt)}
+    </p>
+  </>
+)}
 
               <p>Submitted: {formatDate(result.submittedAt)}</p>
             </li>
