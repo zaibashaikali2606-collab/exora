@@ -25,8 +25,13 @@ interface AttemptSummary {
   submittedAt: string | null
   marksObtained: number | null
   totalMarks: number | null
+  monitoringEventCount: number
 }
-
+interface MonitoringEvent {
+  eventId: string
+  eventType: string
+  occurredAt: string
+}
 interface QuestionAnswer {
   questionId: string
   questionOrder: number
@@ -79,6 +84,10 @@ function TeacherResultsPanel({ exams }: Props) {
   const apiBaseUrl = getApiBaseUrl()
   const [examId, setExamId] = useState('')
   const [attempts, setAttempts] = useState<AttemptSummary[]>([])
+  const [monitoringAttemptId, setMonitoringAttemptId] = useState('')
+const [monitoringEvents, setMonitoringEvents] = useState<MonitoringEvent[]>([])
+const [isLoadingMonitoring, setIsLoadingMonitoring] = useState(false)
+const [monitoringError, setMonitoringError] = useState<string | null>(null)
   const [selectedAttemptId, setSelectedAttemptId] = useState('')
   const [attemptAnswers, setAttemptAnswers] =
     useState<AttemptAnswers | null>(null)
@@ -248,7 +257,44 @@ function TeacherResultsPanel({ exams }: Props) {
       setIsGrading(false)
     }
   }
+  async function handleViewMonitoring(attemptId: string) {
+  if (!apiBaseUrl) {
+    setMonitoringError('API base URL is not configured.')
+    return
+  }
 
+  setMonitoringAttemptId(attemptId)
+  setMonitoringEvents([])
+  setMonitoringError(null)
+  setIsLoadingMonitoring(true)
+
+  try {
+    const response = await fetch(
+      `${apiBaseUrl}/api/teacher/attempts/${attemptId}/monitoring-events`,
+      { credentials: 'include' },
+    )
+
+    if (!response.ok) {
+      throw new Error(
+        await extractErrorMessage(
+          response,
+          'Failed to load monitoring events.',
+        ),
+      )
+    }
+
+    const data = (await response.json()) as MonitoringEvent[]
+    setMonitoringEvents(data)
+  } catch (error) {
+    setMonitoringError(
+      error instanceof Error
+        ? error.message
+        : 'Failed to load monitoring events.',
+    )
+  } finally {
+    setIsLoadingMonitoring(false)
+  }
+}
   async function handleSaveFinalGrade(answer: QuestionAnswer) {
     if (!apiBaseUrl || !selectedAttemptId) {
       setGradingError('Select a submitted attempt first.')
@@ -400,11 +446,82 @@ function TeacherResultsPanel({ exams }: Props) {
                   ? 'Loading answers...'
                   : 'View Answers'}
               </button>
+              <p>
+  Monitoring events: {attempt.monitoringEventCount ?? 0}
+</p>
+
+<button
+  className="secondary-button"
+  type="button"
+  disabled={
+    isLoadingMonitoring &&
+    monitoringAttemptId === attempt.attemptId
+  }
+  onClick={() => void handleViewMonitoring(attempt.attemptId)}
+>
+  {isLoadingMonitoring &&
+  monitoringAttemptId === attempt.attemptId
+    ? 'Loading monitoring...'
+    : 'View Monitoring'}
+</button>
             </li>
           ))}
         </ul>
       )}
+      {monitoringAttemptId && (
+  <section aria-labelledby="monitoring-events-heading">
+    <h3 id="monitoring-events-heading">
+  Monitoring history
+</h3>
 
+{attempts
+  .filter((attempt) => attempt.attemptId === monitoringAttemptId)
+  .map((attempt) => (
+    <div key={attempt.attemptId} className="exam-card">
+      <p><strong>Student:</strong> {attempt.studentName}</p>
+      <p><strong>Email:</strong> {attempt.studentEmail}</p>
+      <p><strong>Student ID:</strong> {attempt.studentId}</p>
+      <p><strong>Exam:</strong> {attempt.examTitle}</p>
+      <p><strong>Attempt status:</strong> {attempt.status}</p>
+    </div>
+  ))}
+
+    {monitoringError && (
+      <p className="alert alert--error" role="alert">
+        {monitoringError}
+      </p>
+    )}
+
+    {isLoadingMonitoring && (
+      <p role="status">Loading monitoring events...</p>
+    )}
+
+    {!isLoadingMonitoring &&
+      !monitoringError &&
+      monitoringEvents.length === 0 && (
+        <p className="empty-state">
+          No monitoring events recorded for this attempt.
+        </p>
+      )}
+
+    {!isLoadingMonitoring && monitoringEvents.length > 0 && (
+      <ul className="exam-list">
+        {monitoringEvents.map((event) => (
+          <li className="exam-card" key={event.eventId}>
+            <p>
+              Event: {event.eventType === 'TAB_HIDDEN'
+                ? 'Student switched tabs or hid the exam'
+                : event.eventType === 'WINDOW_BLUR'
+                  ? 'Exam window lost focus'
+                  : event.eventType}
+            </p>
+            <p>Time: {formatDate(event.occurredAt)}</p>
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+)}
       {answersError && (
         <p className="alert alert--error" role="alert">
           {answersError}

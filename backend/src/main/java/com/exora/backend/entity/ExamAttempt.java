@@ -57,6 +57,15 @@ public class ExamAttempt {
 
     @Column(name = "total_marks")
     private Integer totalMarks;
+    @Column(
+    name = "results_finalized",
+    nullable = false,
+    columnDefinition = "boolean default false"
+)
+private boolean resultsFinalized = false;
+
+@Column(name = "results_finalized_at")
+private Instant resultsFinalizedAt;
 
     protected ExamAttempt() {
     }
@@ -108,7 +117,13 @@ public class ExamAttempt {
     public Integer getTotalMarks() {
         return totalMarks;
     }
+    public boolean isResultsFinalized() {
+    return resultsFinalized;
+}
 
+    public Instant getResultsFinalizedAt() {
+    return resultsFinalizedAt;
+}
     public void submit(
             Instant submittedAt,
             Status status,
@@ -127,7 +142,13 @@ public class ExamAttempt {
         this.marksObtained = marksObtained;
         this.totalMarks = totalMarks;
     }
-    public void updateMarksObtained(Integer updatedMarks) {
+   public void updateMarksObtained(Integer updatedMarks) {
+    if (this.resultsFinalized) {
+        throw new IllegalStateException(
+                "Finalized results cannot be modified."
+        );
+    }
+
     if (this.status == Status.IN_PROGRESS) {
         throw new IllegalStateException(
                 "An in-progress attempt cannot be graded."
@@ -144,5 +165,27 @@ public class ExamAttempt {
     }
 
     this.marksObtained = updatedMarks;
+}
+public void finalizeResults(Instant finalizedAt) {
+    if (this.status == Status.IN_PROGRESS) {
+        throw new IllegalStateException(
+                "An in-progress attempt cannot be finalized."
+        );
+    }
+
+    if (this.resultsFinalized) {
+        throw new IllegalStateException(
+                "Results have already been finalized."
+        );
+    }
+
+    if (finalizedAt == null) {
+        throw new IllegalArgumentException(
+                "Finalization timestamp is required."
+        );
+    }
+
+    this.resultsFinalized = true;
+    this.resultsFinalizedAt = finalizedAt;
 }
 }

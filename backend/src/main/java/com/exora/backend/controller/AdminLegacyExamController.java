@@ -1,3 +1,4 @@
+
 package com.exora.backend.controller;
 
 import java.time.Instant;
@@ -29,6 +30,16 @@ public class AdminLegacyExamController {
         this.examService = examService;
     }
 
+    // All exams with their assigned teacher details.
+    @GetMapping
+    public List<AdminExamResponse> getAllExamsForAdmin() {
+        return examService.getAllExamsForAdmin()
+                .stream()
+                .map(AdminExamResponse::from)
+                .toList();
+    }
+
+    // Legacy exams that do not have an assigned teacher.
     @GetMapping("/unassigned")
     public List<LegacyExamResponse> getUnassignedExams() {
         return examService.getUnassignedExams()
@@ -37,6 +48,7 @@ public class AdminLegacyExamController {
                 .toList();
     }
 
+    // Assign an unassigned exam to a teacher.
     @PatchMapping("/{examId}/owner")
     public ResponseEntity<LegacyExamResponse> assignExamOwner(
             @PathVariable UUID examId,
@@ -57,6 +69,42 @@ public class AdminLegacyExamController {
     ) {
     }
 
+    // Complete exam information for Admin oversight.
+    public record AdminExamResponse(
+            UUID id,
+            String title,
+            String description,
+            String status,
+            Integer durationMinutes,
+            Integer attemptLimit,
+            Instant createdAt,
+            Long teacherId,
+            String teacherName,
+            String teacherEmail
+    ) {
+        public static AdminExamResponse from(Exam exam) {
+            return new AdminExamResponse(
+                    exam.getId(),
+                    exam.getTitle(),
+                    exam.getDescription(),
+                    exam.getStatus().name(),
+                    exam.getDurationMinutes(),
+                    exam.getAttemptLimit(),
+                    exam.getCreatedAt(),
+                    exam.getTeacher() == null
+                            ? null
+                            : exam.getTeacher().getId(),
+                    exam.getTeacher() == null
+                            ? "Unassigned"
+                            : exam.getTeacher().getFullName(),
+                    exam.getTeacher() == null
+                            ? null
+                            : exam.getTeacher().getEmail()
+            );
+        }
+    }
+
+    // Existing legacy exam response.
     public record LegacyExamResponse(
             UUID id,
             String title,

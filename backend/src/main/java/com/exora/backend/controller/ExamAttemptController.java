@@ -95,21 +95,26 @@ public class ExamAttemptController {
                 .filter(attempt ->
                         attempt.getStatus() != ExamAttempt.Status.IN_PROGRESS)
                 .map(attempt -> {
-                    boolean gradingPending =
-                            hasPendingDescriptiveGrades(attempt);
+    boolean gradingPending =
+            hasPendingDescriptiveGrades(attempt);
 
-                    return new StudentResultResponse(
-                            attempt.getId(),
-                            attempt.getExam().getTitle(),
-                            attempt.getStatus().name(),
-                            attempt.getSubmittedAt(),
-                            gradingPending
-                                    ? null
-                                    : attempt.getMarksObtained(),
-                            attempt.getTotalMarks(),
-                            gradingPending
-                    );
-                })
+    boolean resultsFinalized =
+            attempt.isResultsFinalized();
+
+    return new StudentResultResponse(
+            attempt.getId(),
+            attempt.getExam().getTitle(),
+            attempt.getStatus().name(),
+            attempt.getSubmittedAt(),
+            resultsFinalized
+                    ? attempt.getMarksObtained()
+                    : null,
+            attempt.getTotalMarks(),
+            gradingPending,
+            resultsFinalized,
+            attempt.getResultsFinalizedAt()
+    );
+})
                 .toList();
     }
 
@@ -205,7 +210,9 @@ public class ExamAttemptController {
             Instant submittedAt,
             Integer marksObtained,
             Integer totalMarks,
-            boolean gradingPending
+            boolean gradingPending,
+            boolean resultsFinalized,
+            Instant resultsFinalizedAt
     ) {
     }
 }

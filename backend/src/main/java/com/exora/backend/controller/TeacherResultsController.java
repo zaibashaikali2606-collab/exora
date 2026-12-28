@@ -22,6 +22,8 @@ import org.springframework.web.server.ResponseStatusException;
 import com.exora.backend.entity.Exam;
 import com.exora.backend.entity.ExamAttempt;
 import com.exora.backend.entity.Question;
+import com.exora.backend.entity.ExamAttemptEvent;
+import com.exora.backend.repository.ExamAttemptEventRepository;
 import com.exora.backend.entity.StudentAnswer;
 import com.exora.backend.repository.ExamAttemptRepository;
 import com.exora.backend.repository.ExamRepository;
@@ -43,20 +45,23 @@ public class TeacherResultsController {
 
     private final ExamRepository examRepository;
     private final ExamAttemptRepository attemptRepository;
+    private final ExamAttemptEventRepository eventRepository;
     private final QuestionRepository questionRepository;
     private final StudentAnswerRepository answerRepository;
     private final GeminiService geminiService;
     private final ObjectMapper objectMapper;
 
-    public TeacherResultsController(
-            ExamRepository examRepository,
-            ExamAttemptRepository attemptRepository,
-            QuestionRepository questionRepository,
+   public TeacherResultsController(
+                ExamRepository examRepository,
+                ExamAttemptRepository attemptRepository,
+                ExamAttemptEventRepository eventRepository,
+                QuestionRepository questionRepository,
             StudentAnswerRepository answerRepository,
             GeminiService geminiService,
             ObjectMapper objectMapper) {
         this.examRepository = examRepository;
         this.attemptRepository = attemptRepository;
+        this.eventRepository = eventRepository;
         this.questionRepository = questionRepository;
         this.answerRepository = answerRepository;
         this.geminiService = geminiService;
@@ -77,7 +82,27 @@ public class TeacherResultsController {
                 .map(attempt -> toAttemptSummary(attempt, exam))
                 .toList();
     }
+    @GetMapping("/attempts/{attemptId}/monitoring-events")
+public List<MonitoringEventResponse> getMonitoringEvents(
+        @PathVariable UUID attemptId,
+        Authentication authentication) {
 
+    Long teacherId = getTeacherId(authentication);
+    ExamAttempt attempt = getAttempt(attemptId);
+
+    // Verify that this attempt belongs to an exam owned by this teacher.
+    getOwnedExam(attempt.getExam().getId(), teacherId);
+
+    return eventRepository
+            .findByAttempt_IdOrderByOccurredAtAsc(attemptId)
+            .stream()
+            .map(event -> new MonitoringEventResponse(
+                    event.getId(),
+                    event.getEventType().name(),
+                    event.getOccurredAt()
+            ))
+            .toList();
+}
     @GetMapping("/attempts/{attemptId}/answers")
     public AttemptAnswersResponse getAttemptAnswers(
             @PathVariable UUID attemptId,
@@ -99,6 +124,12 @@ public class TeacherResultsController {
         Long teacherId = getTeacherId(authentication);
         ExamAttempt attempt = getAttempt(attemptId);
         Exam exam = getOwnedExam(attempt.getExam().getId(), teacherId);
+        if (attempt.isResultsFinalized()) {
+    throw new ResponseStatusException(
+            HttpStatus.CONFLICT,
+            "Finalized results cannot be changed."
+    );
+}
 
         if (attempt.getStatus() == ExamAttempt.Status.IN_PROGRESS) {
             throw new ResponseStatusException(
@@ -152,6 +183,12 @@ public class TeacherResultsController {
         Long teacherId = getTeacherId(authentication);
         ExamAttempt attempt = getAttempt(attemptId);
         Exam exam = getOwnedExam(attempt.getExam().getId(), teacherId);
+        if (attempt.isResultsFinalized()) {
+    throw new ResponseStatusException(
+            HttpStatus.CONFLICT,
+            "Finalized results cannot be changed."
+    );
+}
 
         if (attempt.getStatus() == ExamAttempt.Status.IN_PROGRESS) {
             throw new ResponseStatusException(
@@ -212,7 +249,60 @@ public class TeacherResultsController {
 
         return toAttemptAnswersResponse(attempt, exam);
     }
+        @PostMapping("/attempts/{attemptId}/finalize-results")
+    @Transactional
+    public AttemptAnswersResponse finalizeResults(
+            @PathVariable UUID attemptId,
+            Authentication authentication) {
 
+        Long teacherId = getTeacherId(authentication);
+        ExamAttempt attempt = getAttempt(attemptId);
+        Exam exam = getOwnedExam(attempt.getExam().getId(), teacherId);
+
+        if (attempt.getStatus() == ExamAttempt.Status.IN_PROGRESS) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "The student must submit the attempt before results can be finalized."
+            );
+        }
+
+        if (attempt.isResultsFinalized()) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Results have already been finalized."
+            );
+        }
+
+        List<StudentAnswer> answers =
+                answerRepository.findByAttempt_Id(attemptId);
+
+        boolean gradingPending = answers.stream()
+                .anyMatch(answer ->
+                        answer.getQuestion().getQuestionType()
+                                == Question.QuestionType.DESCRIPTIVE
+                        && answer.getAnswerText() != null
+                        && !answer.getAnswerText().isBlank()
+                        && !answer.isTeacherReviewed()
+                );
+
+        if (gradingPending) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Please review all answered descriptive questions before finalizing."
+            );
+        }
+
+        int finalScore = answers.stream()
+                .mapToInt(answer -> answer.getAwardedPoints() == null
+                        ? 0
+                        : answer.getAwardedPoints())
+                .sum();
+
+        attempt.updateMarksObtained(finalScore);
+        attempt.finalizeResults(Instant.now());
+
+        return toAttemptAnswersResponse(attempt, exam);
+    }
     private AiGrade requestAiGrade(
             Question question,
             String studentAnswer) {
@@ -373,25 +463,27 @@ public class TeacherResultsController {
                 ));
     }
 
-    private AttemptSummaryResponse toAttemptSummary(
-            ExamAttempt attempt,
-            Exam exam) {
-        return new AttemptSummaryResponse(
-                attempt.getId(),
-                exam.getId(),
-                exam.getTitle(),
-                attempt.getStudent().getId(),
-                attempt.getStudent().getFullName(),
-                attempt.getStudent().getEmail(),
-                attempt.getStatus().name(),
-                attempt.getStartedAt(),
-                attempt.getExpiresAt(),
-                attempt.getSubmittedAt(),
-                attempt.getMarksObtained(),
-                attempt.getTotalMarks()
-        );
-    }
-
+   private AttemptSummaryResponse toAttemptSummary(
+        ExamAttempt attempt,
+        Exam exam) {
+    return new AttemptSummaryResponse(
+            attempt.getId(),
+            exam.getId(),
+            exam.getTitle(),
+            attempt.getStudent().getId(),
+            attempt.getStudent().getFullName(),
+            attempt.getStudent().getEmail(),
+            attempt.getStatus().name(),
+            attempt.getStartedAt(),
+            attempt.getExpiresAt(),
+            attempt.getSubmittedAt(),
+            attempt.getMarksObtained(),
+            attempt.getTotalMarks(),
+            attempt.isResultsFinalized(),
+            attempt.getResultsFinalizedAt(),
+            eventRepository.countByAttempt_Id(attempt.getId())
+    );
+}
     private QuestionAnswerResponse toQuestionAnswer(
             Question question,
             StudentAnswer answer) {
@@ -430,22 +522,30 @@ public class TeacherResultsController {
             String feedback) {
     }
 
-    public record AttemptSummaryResponse(
-            UUID attemptId,
-            UUID examId,
-            String examTitle,
-            Long studentId,
-            String studentName,
-            String studentEmail,
-            String status,
-            Instant startedAt,
-            Instant expiresAt,
-            Instant submittedAt,
-            Integer marksObtained,
-            Integer totalMarks
-    ) {
-    }
-
+   public record AttemptSummaryResponse(
+        UUID attemptId,
+        UUID examId,
+        String examTitle,
+        Long studentId,
+        String studentName,
+        String studentEmail,
+        String status,
+        Instant startedAt,
+        Instant expiresAt,
+        Instant submittedAt,
+        Integer marksObtained,
+        Integer totalMarks,
+        boolean resultsFinalized,
+        Instant resultsFinalizedAt,
+        long monitoringEventCount
+) {
+}
+public record MonitoringEventResponse(
+        UUID eventId,
+        String eventType,
+        Instant occurredAt
+) {
+}
     public record AttemptAnswersResponse(
             AttemptSummaryResponse attempt,
             List<QuestionAnswerResponse> answers

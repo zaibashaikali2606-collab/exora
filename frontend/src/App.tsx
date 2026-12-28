@@ -96,6 +96,7 @@ function App() {
   const [isLoggingOut, setIsLoggingOut] = useState(false)
   const [authNotice, setAuthNotice] = useState<string | null>(null)
 
+
   const [apiStatus, setApiStatus] = useState<string>(() =>
     apiBaseUrl ? 'Checking...' : 'Not configured',
   )
@@ -661,7 +662,16 @@ function App() {
   }
 
   const teacherStudioView = (
-        <div className="exam-layout">
+    <div className="exam-layout teacher-dashboard">
+      <section className="teacher-dashboard__intro teacher-dashboard__welcome" aria-labelledby="teacher-dashboard-title">
+        <div>
+          <p className="teacher-dashboard__eyebrow">TEACHER WORKSPACE</p>
+          <h1 id="teacher-dashboard-title">Manage your exams and classrooms</h1>
+          <p className="teacher-dashboard__description">
+            Create assessments, organize classrooms, review student answers and monitor exam activity.
+          </p>
+        </div>
+      </section>
           {authenticatedUser?.role === 'TEACHER' && (
             <TeacherClassroomsPanel exams={exams} />
           )}
@@ -1270,93 +1280,75 @@ function App() {
 
   return (
     <main className="exora-page">
+      {location.pathname !== '/admin' && (
       <header className="exora-header">
-        <div>
-          <h1>Exora</h1>
-          <p className="exora-subtitle">{headerSubtitle}</p>
-        </div>
+  <div className="exora-header-brand">
+    <h1>Exora</h1>
+    <p className="exora-subtitle">{headerSubtitle}</p>
+  </div>
 
-        <div className="form-actions" role="navigation" aria-label="View switcher">
-          {!authenticatedUser ? (
-            <>
-              <button
-                type="button"
-                className={location.pathname === '/login' ? 'primary-button' : 'secondary-button'}
-                aria-pressed={location.pathname === '/login'}
-                onClick={() => navigate('/login')}
-              >
-                Sign In
-              </button>
-              <button
-                type="button"
-                className={
-                  location.pathname === '/register' ? 'primary-button' : 'secondary-button'
-                }
-                aria-pressed={location.pathname === '/register'}
-                onClick={() => navigate('/register')}
-              >
-                Student Registration
-              </button>
-            </>
-          ) : (
-            <>
-              {authenticatedUser.role === 'ADMIN' && (
-                <button
-                  type="button"
-                  className={location.pathname === '/admin' ? 'primary-button' : 'secondary-button'}
-                  aria-pressed={location.pathname === '/admin'}
-                  onClick={() => navigate('/admin')}
-                >
-                  Admin Dashboard
-                </button>
-              )}
-              {(authenticatedUser.role === 'TEACHER' || authenticatedUser.role === 'ADMIN') && (
-                <button
-                  type="button"
-                  className={
-                    location.pathname === '/teacher' ? 'primary-button' : 'secondary-button'
-                  }
-                  aria-pressed={location.pathname === '/teacher'}
-                  onClick={() => navigate('/teacher')}
-                >
-                  Teacher Studio
-                </button>
-              )}
-              {authenticatedUser.role === 'STUDENT' && (
-                <button
-                  type="button"
-                  className={
-                    location.pathname === '/student' ? 'primary-button' : 'secondary-button'
-                  }
-                  aria-pressed={location.pathname === '/student'}
-                  onClick={() => navigate('/student')}
-                >
-                  Student Dashboard
-                </button>
-              )}
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={handleHeaderLogout}
-                disabled={isLoggingOut}
-              >
-                {isLoggingOut ? 'Signing out...' : 'Log Out'}
-              </button>
-            </>
-          )}
-        </div>
-
-        <p className="health-indicator">
-          Backend connection:{' '}
-          <strong
-            className={`health-badge ${
-              apiStatus === 'UP' ? 'health-badge--up' : 'health-badge--down'
-            }`}
+  <div className="exora-header-actions">
+    {authenticatedUser && (
+      <nav className="form-actions" aria-label="View switcher">
+        {authenticatedUser.role === 'ADMIN' && (
+          <button
+            type="button"
+            className={location.pathname === '/admin' ? 'primary-button' : 'secondary-button'}
+            aria-pressed={location.pathname === '/admin'}
+            onClick={() => navigate('/admin')}
           >
-            {apiStatus}
-          </strong>
-        </p>
-      </header>
+            Admin Dashboard
+          </button>
+        )}
+
+        {(authenticatedUser.role === 'TEACHER' || authenticatedUser.role === 'ADMIN') && (
+          <button
+            type="button"
+            className={location.pathname === '/teacher' ? 'primary-button' : 'secondary-button'}
+            aria-pressed={location.pathname === '/teacher'}
+            onClick={() => navigate('/teacher')}
+          >
+            Teacher Studio
+          </button>
+        )}
+
+        {authenticatedUser.role === 'STUDENT' && (
+          <button
+            type="button"
+            className={location.pathname === '/student' ? 'primary-button' : 'secondary-button'}
+            aria-pressed={location.pathname === '/student'}
+            onClick={() => navigate('/student')}
+          >
+            Student Dashboard
+          </button>
+        )}
+
+        <button
+          type="button"
+          className="secondary-button"
+          onClick={handleHeaderLogout}
+          disabled={isLoggingOut}
+        >
+          {isLoggingOut ? 'Signing out...' : 'Log Out'}
+        </button>
+      </nav>
+    )}
+
+    {import.meta.env.DEV && (
+      <p className="health-indicator">
+        Backend connection:{' '}
+        <strong
+          className={`health-badge ${
+            apiStatus === 'UP' ? 'health-badge--up' : 'health-badge--down'
+          }`}
+        >
+          {apiStatus}
+        </strong>
+      </p>
+    )}
+  </div>
+</header>
+      )}
 
       {isCheckingSession ? (
         <div className="exam-layout">
@@ -1437,9 +1429,12 @@ function App() {
             element={
               authenticatedUser?.role === 'ADMIN' ? (
                 <AdminDashboardPage
-                  admin={authenticatedUser}
-                  onSignedOut={handleSignedOut}
-                />
+                admin={authenticatedUser}
+                onSignedOut={handleSignedOut}
+                onLogout={handleHeaderLogout}
+                isLoggingOut={isLoggingOut}
+                apiStatus={apiStatus}
+/>
               ) : (
                 <Navigate
                   to={authenticatedUser ? getHomePathForRole(authenticatedUser.role) : '/login'}

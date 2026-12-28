@@ -1,183 +1,437 @@
-.exora-nav {
-  background-color: #ffffff;
-  border-bottom: 1px solid #e5e7eb;
+:root {
+  color-scheme: light;
+
+  --exora-bg: #f2f7fa;
+  --exora-bg-soft: #eaf2f6;
+  --exora-surface: #ffffff;
+  --exora-surface-raised: #f8fbfd;
+  --exora-surface-hover: #edf7f7;
+
+  --exora-border: #dce7ec;
+  --exora-border-strong: #c4d6df;
+
+  --exora-text: #172c3c;
+  --exora-text-soft: #40596c;
+  --exora-muted: #708696;
+
+  --exora-teal: #0E9F8A;
+  --exora-teal-dark: #0B3B3C;
+  --exora-teal-soft: rgb(14 159 138 / 10%);
+
+  --exora-blue: #326fd1;
+  --exora-green: #16875d;
+  --exora-red: #c83f4b;
+  --exora-yellow: #a87516;
+
+  --exora-radius: 16px;
+  --exora-radius-small: 10px;
+
+  --exora-shadow: 0 10px 28px rgb(25 55 75 / 7%);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --exora-bg: #f2f7fa;
+  --exora-bg-soft: #eaf2f6;
+  --exora-surface: #ffffff;
+  --exora-surface-raised: #f8fbfd;
+  --exora-surface-hover: #edf7f7;
+
+  --exora-border: #dce7ec;
+  --exora-border-strong: #c4d6df;
+
+  --exora-text: #172c3c;
+  --exora-text-soft: #40596c;
+  --exora-muted: #708696;
+
+  --exora-teal: #0E9F8A;
+  --exora-teal-dark: #0B3B3C;
+  --exora-teal-soft: rgb(14 159 138 / 10%);
+
+  --exora-blue: #326fd1;
+  --exora-green: #16875d;
+  --exora-red: #c83f4b;
+  --exora-yellow: #a87516;
+
+  --exora-shadow: 0 10px 28px rgb(25 55 75 / 7%);
 }
 
-.exora-nav-inner {
-  max-width: 920px;
-  margin: 0 auto;
-  padding: 12px 20px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
+/* ---------- Global reset ---------- */
 
-.exora-nav-link {
-  text-decoration: none;
-  font-size: 0.92rem;
-  font-weight: 600;
-  color: #374151;
-  padding: 6px 12px;
-  border-radius: 6px;
-}
-
-.exora-nav-link:hover {
-  background-color: #f3f4f6;
-}
-
-.exora-nav-link--active {
-  background-color: #eff6ff;
-  color: #1d4ed8;
-}
-
-.register-panel,
-.auth-panel {
-  max-width: 520px;
-  width: 100%;
-  margin: 0 auto;
-}
-
-.register-panel h1,
-.register-panel h2,
-.auth-panel h2 {
-  margin: 0;
-  font-size: 1.5rem;
-}
-
-.register-panel .panel-subtitle,
-.auth-panel .panel-subtitle {
-  margin-bottom: 18px;
-}
-
-.auth-switch-text {
-  margin: 18px 0 0;
-  font-size: 0.92rem;
-  color: #4b5563;
-}
-
-.auth-switch-link {
-  color: #1d4ed8;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.auth-switch-link:hover {
-  text-decoration: underline;
-}
-
-.student-details {
-  margin: 0 0 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.student-detail-row {
-  padding: 12px 14px;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  background-color: #f9fafb;
-}
-
-.student-detail-row dt {
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: #6b7280;
-  margin-bottom: 4px;
-}
-
-.student-detail-row dd {
-  margin: 0;
-  font-size: 0.98rem;
-  font-weight: 600;
-  color: #111827;
-}
-
-.exora-page {
-  max-width: 920px;
-  margin: 0 auto;
-  padding: 32px 20px 48px;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  color: #111827;
-  background-color: #f9fafb;
-  min-height: 100vh;
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
+html {
+  min-width: 320px;
+  min-height: 100%;
+  background: var(--exora-bg);
+}
+
+body {
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--exora-bg);
+  color: var(--exora-text);
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 14px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 3px solid rgb(14 159 138 / 35%);
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--exora-teal);
+}
+
+::selection {
+  background: rgb(14 159 138 / 25%);
+  color: var(--exora-text);
+}
+
+/* ---------- Main application ---------- */
+
+.exora-page {
+  min-height: 100vh;
+  padding: 0 0 48px;
+  background:
+    radial-gradient(
+      ellipse at 50% -20%,
+      rgb(29 105 117 / 17%),
+      transparent 55%
+    ),
+    var(--exora-bg);
+  color: var(--exora-text);
+}
+
 .exora-header {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
   align-items: center;
-  gap: 12px 24px;
-  margin-bottom: 24px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid #e5e7eb;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  width: 100%;
+  padding: 19px max(24px, calc((100% - 1180px) / 2));
+  border-bottom: 1px solid var(--exora-border);
+  background: var(--exora-surface);
+  box-shadow: 0 5px 24px rgb(0 0 0 / 10%);
 }
 
 .exora-header h1 {
   margin: 0;
-  font-size: 1.75rem;
-  line-height: 1.2;
+  color: var(--exora-text);
+  font-size: 26px;
+  font-weight: 850;
+  letter-spacing: -1.2px;
+}
+
+.exora-header h1::first-letter {
+  color: var(--exora-teal);
 }
 
 .exora-subtitle {
-  margin: 4px 0 0;
-  font-size: 0.95rem;
-  color: #4b5563;
+  margin: 2px 0 0;
+  color: var(--exora-muted);
+  font-size: 12px;
+}
+
+.exora-header > div:first-child {
+  flex: 0 0 auto;
+}
+
+.exora-header > .form-actions {
+  justify-content: flex-end;
 }
 
 .health-indicator {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   margin: 0;
-  font-size: 0.9rem;
-  color: #374151;
+  color: var(--exora-muted);
+  font-size: 11px;
 }
 
 .health-badge {
-  display: inline-block;
-  padding: 2px 8px;
+  padding: 4px 9px;
+  border: 1px solid var(--exora-border);
   border-radius: 999px;
-  font-size: 0.85rem;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
 }
 
 .health-badge--up {
-  color: #166534;
-  background-color: #dcfce7;
+  border-color: rgb(80 214 155 / 30%);
+  background: rgb(80 214 155 / 10%);
+  color: var(--exora-green);
 }
 
 .health-badge--down {
-  color: #991b1b;
-  background-color: #fee2e2;
+  border-color: rgb(255 119 126 / 30%);
+  background: rgb(255 119 126 / 10%);
+  color: var(--exora-red);
 }
 
-.exam-layout {
+/* ---------- Buttons ---------- */
+
+.primary-button,
+.secondary-button,
+.admin-dashboard__primary-button,
+.admin-dashboard__secondary-button,
+.student-dashboard__primary-button,
+.student-dashboard__secondary-button,
+.student-dashboard__logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 15px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.primary-button,
+.admin-dashboard__primary-button,
+.student-dashboard__primary-button {
+  border-color: var(--exora-teal);
+  background: var(--exora-teal);
+  color: #06201f;
+  box-shadow: 0 5px 16px rgb(14 159 138 / 12%);
+}
+
+.primary-button:hover:not(:disabled),
+.admin-dashboard__primary-button:hover:not(:disabled),
+.student-dashboard__primary-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--exora-teal-dark);
+  background: var(--exora-teal-dark);
+  color: #fff;
+}
+
+.secondary-button,
+.admin-dashboard__secondary-button,
+.student-dashboard__secondary-button,
+.student-dashboard__logout {
+  border-color: var(--exora-border-strong);
+  background: var(--exora-surface-raised);
+  color: var(--exora-text-soft);
+}
+
+.secondary-button:hover:not(:disabled),
+.admin-dashboard__secondary-button:hover:not(:disabled),
+.student-dashboard__secondary-button:hover:not(:disabled),
+.student-dashboard__logout:hover:not(:disabled) {
+  border-color: var(--exora-teal);
+  background: var(--exora-teal-soft);
+  color: var(--exora-teal);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ---------- Forms and fields ---------- */
+
+.exam-form {
+  display: grid;
+  gap: 17px;
+  width: 100%;
+}
+
+.field {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.field--narrow {
+  max-width: 300px;
+}
+
+.field label,
+.login-field label {
+  color: var(--exora-text-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.field label span {
+  color: var(--exora-teal);
+}
+
+.field input,
+.field textarea,
+.field select,
+.login-field input,
+.login-password-wrap input,
+.student-dashboard input,
+.student-dashboard textarea,
+.student-dashboard select {
+  width: 100%;
+  min-width: 0;
+  min-height: 43px;
+  padding: 10px 12px;
+  border: 1px solid var(--exora-border-strong);
+  border-radius: 10px;
+  background: var(--exora-bg-soft);
+  color: var(--exora-text);
+  font-size: 13px;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background 160ms ease;
+}
+
+.field input::placeholder,
+.field textarea::placeholder,
+.login-field input::placeholder,
+.student-dashboard input::placeholder,
+.student-dashboard textarea::placeholder {
+  color: var(--exora-muted);
+  opacity: 0.8;
+}
+
+.field input:hover,
+.field textarea:hover,
+.field select:hover,
+.login-field input:hover {
+  border-color: var(--exora-teal);
+}
+
+.field input:focus,
+.field textarea:focus,
+.field select:focus,
+.login-field input:focus {
+  border-color: var(--exora-teal);
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(14 159 138 / 12%);
+}
+
+.field textarea,
+.student-dashboard textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.field select {
+  cursor: pointer;
+}
+
+.field select option {
+  background: var(--exora-surface);
+  color: var(--exora-text);
+}
+
+.field-hint {
+  color: var(--exora-muted);
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.form-actions {
   display: flex;
-  flex-direction: column;
-  gap: 24px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 4px;
+}
+
+.section-divider {
+  width: 100%;
+  margin: 24px 0;
+  border: 0;
+  border-top: 1px solid var(--exora-border);
+}
+
+/* ---------- Panels and layouts ---------- */
+
+.exam-layout {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 18px;
+  width: min(1180px, calc(100% - 40px));
+  margin: 28px auto 0;
 }
 
 .panel {
-  background-color: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 10px;
-  padding: 24px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--exora-border);
+  border-radius: var(--exora-radius);
+  background: var(--exora-surface);
+  box-shadow: var(--exora-shadow);
+}
+
+.exam-layout > .panel {
+  min-width: 0;
 }
 
 .panel h2 {
-  margin: 0 0 16px;
-  font-size: 1.25rem;
+  margin: 0 0 15px;
+  color: var(--exora-text);
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -0.45px;
+}
+
+.panel h3 {
+  color: var(--exora-text);
 }
 
 .panel-header {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
   align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
-  margin-bottom: 16px;
+  margin-bottom: 15px;
 }
 
 .panel-header h2 {
@@ -185,415 +439,5217 @@
 }
 
 .panel-subtitle {
-  margin: 4px 0 0;
-  font-size: 0.9rem;
-  color: #4b5563;
-}
-
-.exam-form {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.field--narrow {
-  max-width: 260px;
-}
-
-.field-row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 16px;
-}
-
-.choices-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 14px 16px;
-}
-
-.mcq-fields,
-.descriptive-fields {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.field label {
-  font-size: 0.92rem;
-  font-weight: 600;
-  color: #1f2937;
-}
-
-.field input,
-.field textarea,
-.field select {
-  font: inherit;
-  padding: 9px 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  color: #111827;
-  background-color: #ffffff;
-  box-sizing: border-box;
-  width: 100%;
-}
-
-.field input:focus,
-.field textarea:focus,
-.field select:focus {
-  outline: 2px solid #2563eb;
-  outline-offset: 1px;
-  border-color: #2563eb;
-}
-
-.field input:disabled,
-.field textarea:disabled,
-.field select:disabled {
-  background-color: #f3f4f6;
-  cursor: not-allowed;
-}
-
-.field-hint {
-  font-size: 0.82rem;
-  color: #6b7280;
-}
-
-.form-actions {
-  display: flex;
-  gap: 12px;
-}
-
-.primary-button,
-.secondary-button {
-  font: inherit;
-  font-weight: 600;
-  border-radius: 6px;
-  padding: 9px 16px;
-  cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
-}
-
-.primary-button {
-  background-color: #1d4ed8;
-  color: #ffffff;
-  border: 1px solid #1d4ed8;
-}
-
-.primary-button:hover:not(:disabled) {
-  background-color: #1e40af;
-}
-
-.primary-button:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
-}
-
-.secondary-button {
-  background-color: #ffffff;
-  color: #1f2937;
-  border: 1px solid #d1d5db;
-}
-
-.secondary-button:hover:not(:disabled) {
-  background-color: #f3f4f6;
-}
-
-.secondary-button:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
-}
-
-.alert {
-  margin: 0;
-  padding: 10px 12px;
-  border-radius: 6px;
-  font-size: 0.92rem;
-}
-
-.alert--error {
-  color: #991b1b;
-  background-color: #fef2f2;
-  border: 1px solid #fecaca;
-}
-
-.alert--success {
-  color: #166534;
-  background-color: #f0fdf4;
-  border: 1px solid #bbf7d0;
-}
-
-.alert--info {
-  color: #1e40af;
-  background-color: #eff6ff;
-  border: 1px solid #bfdbfe;
-}
-
-.empty-state {
-  margin: 0;
-  color: #6b7280;
-  font-size: 0.95rem;
-}
-
-.exam-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.exam-card {
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  padding: 16px;
-  background-color: #fcfcfd;
-}
-
-.exam-card--selected {
-  border-color: #2563eb;
-  background-color: #f8faff;
-  box-shadow: 0 0 0 1px #2563eb;
-}
-
-.exam-card-header {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-
-.exam-card-title-group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.exam-card-header h3 {
-  margin: 0;
-  font-size: 1.05rem;
-  color: #111827;
-}
-
-.status-badge {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  background-color: #e5e7eb;
-  color: #374151;
-}
-
-.status-badge--draft {
-  background-color: #fef3c7;
-  color: #92400e;
-}
-
-.status-badge--published {
-  background-color: #dcfce7;
-  color: #166534;
-}
-
-.status-badge--archived {
-  background-color: #e5e7eb;
-  color: #4b5563;
-}
-
-.exam-description {
-  margin: 10px 0 0;
-  color: #374151;
-  font-size: 0.94rem;
-  white-space: pre-wrap;
-}
-
-.exam-meta {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 10px 16px;
-  margin: 12px 0 0;
-  padding-top: 12px;
-  border-top: 1px solid #e5e7eb;
-}
-
-.exam-meta dt {
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: #6b7280;
-}
-
-.exam-meta dd {
-  margin: 2px 0 0;
-  font-size: 0.88rem;
-  color: #1f2937;
-}
-
-.exam-id {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 0.8rem;
-  word-break: break-all;
-}
-
-.questions-workspace {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.section-divider {
-  border: none;
-  border-top: 1px solid #e5e7eb;
-  margin: 4px 0;
+  margin: 5px 0 0;
+  color: var(--exora-muted);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .subsection-heading {
   margin: 0 0 12px;
-  font-size: 1.05rem;
-  color: #111827;
+  color: var(--exora-text);
+  font-size: 15px;
+  font-weight: 800;
 }
 
-.question-list {
-  list-style: none;
-  margin: 0;
+.empty-state {
+  margin: 12px 0 0;
+  padding: 17px;
+  border: 1px dashed var(--exora-border-strong);
+  border-radius: 11px;
+  background: var(--exora-bg-soft);
+  color: var(--exora-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* ---------- Alerts ---------- */
+
+.alert {
+  width: 100%;
+  margin: 10px 0;
+  padding: 11px 13px;
+  border: 1px solid var(--exora-border);
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.alert--error {
+  border-color: rgb(255 119 126 / 30%);
+  background: rgb(255 119 126 / 9%);
+  color: var(--exora-red);
+}
+
+.alert--success {
+  border-color: rgb(80 214 155 / 30%);
+  background: rgb(80 214 155 / 9%);
+  color: var(--exora-green);
+}
+
+.alert--info {
+  border-color: rgb(104 169 255 / 30%);
+  background: rgb(104 169 255 / 9%);
+  color: var(--exora-blue);
+}
+
+/* ---------- Saved exams ---------- */
+
+.exam-list,
+.question-list,
+.exam-card ul,
+.question-card ul {
+  display: grid;
+  gap: 11px;
+  margin: 14px 0 0;
   padding: 0;
+  list-style: none;
+}
+
+.exam-card,
+.question-card {
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--exora-border);
+  border-radius: 13px;
+  background: var(--exora-bg-soft);
+  overflow-wrap: anywhere;
+}
+
+.exam-card--selected {
+  border-color: var(--exora-teal);
+  box-shadow: inset 3px 0 0 var(--exora-teal);
+}
+
+.exam-card-header {
   display: flex;
-  flex-direction: column;
-  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.exam-card-title-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  min-width: 0;
+}
+
+.exam-card h3 {
+  margin: 0;
+  color: var(--exora-text);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.exam-description {
+  margin: 12px 0;
+  color: var(--exora-muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.status-badge,
+.type-badge,
+.order-badge,
+.points-badge,
+.correct-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px;
+  border: 1px solid var(--exora-border);
+  border-radius: 999px;
+  background: var(--exora-surface);
+  color: var(--exora-text-soft);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+.status-badge--published {
+  border-color: rgb(80 214 155 / 30%);
+  background: rgb(80 214 155 / 9%);
+  color: var(--exora-green);
+}
+
+.status-badge--draft {
+  border-color: rgb(245 198 108 / 30%);
+  background: rgb(245 198 108 / 9%);
+  color: var(--exora-yellow);
+}
+
+.status-badge--archived {
+  color: var(--exora-muted);
+}
+
+.exam-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 15px 0 0;
+  padding-top: 13px;
+  border-top: 1px solid var(--exora-border);
+}
+
+.exam-meta > div {
+  min-width: 0;
+}
+
+.exam-meta dt {
+  margin-bottom: 3px;
+  color: var(--exora-muted);
+  font-size: 10px;
+}
+
+.exam-meta dd {
+  margin: 0;
+  color: var(--exora-text-soft);
+  font-size: 11px;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.exam-id {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 10px !important;
+}
+
+/* ---------- Question editor ---------- */
+
+.questions-workspace {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.mcq-fields,
+.descriptive-fields {
+  display: grid;
+  gap: 15px;
+}
+
+.choices-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
 }
 
 .question-card {
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  padding: 16px;
-  background-color: #fcfcfd;
+  padding: 17px;
 }
 
 .question-card-header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: 10px;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .question-badges {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-}
-
-.order-badge,
-.type-badge,
-.points-badge {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 700;
+  flex-wrap: wrap;
+  gap: 7px;
 }
 
 .order-badge {
-  background-color: #e0e7ff;
-  color: #1e40af;
+  border-color: rgb(14 159 138 / 30%);
+  background: var(--exora-teal-soft);
+  color: var(--exora-teal);
 }
 
 .type-badge--mcq {
-  background-color: #ede9fe;
-  color: #5b21b6;
+  color: var(--exora-blue);
 }
 
 .type-badge--descriptive {
-  background-color: #e0f2fe;
-  color: #0369a1;
+  color: var(--exora-yellow);
 }
 
 .points-badge {
-  background-color: #f3f4f6;
-  color: #374151;
+  color: var(--exora-muted);
 }
 
 .question-prompt {
-  margin: 0 0 12px;
-  font-size: 0.98rem;
-  color: #111827;
-  white-space: pre-wrap;
+  margin: 13px 0;
+  color: var(--exora-text);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
 }
 
 .question-choices {
-  list-style: none;
+  display: grid;
+  gap: 7px;
   margin: 0;
   padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
+  list-style: none;
 }
 
 .choice-item {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 8px;
-  padding: 6px 10px;
-  border-radius: 6px;
-  border: 1px solid #e5e7eb;
-  background-color: #ffffff;
-  font-size: 0.92rem;
-}
-
-.choice-item--correct {
-  border-color: #86efac;
-  background-color: #f0fdf4;
+  padding: 9px 11px;
+  border: 1px solid var(--exora-border);
+  border-radius: 9px;
+  background: var(--exora-surface);
+  color: var(--exora-text-soft);
+  font-size: 11px;
+  line-height: 1.5;
 }
 
 .choice-key {
-  font-weight: 700;
-  color: #374151;
+  flex: 0 0 auto;
+  color: var(--exora-teal);
+  font-weight: 800;
+}
+
+.choice-item--correct {
+  border-color: rgb(80 214 155 / 35%);
+  background: rgb(80 214 155 / 7%);
 }
 
 .correct-pill {
+  flex: 0 0 auto;
   margin-left: auto;
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #166534;
-  background-color: #dcfce7;
-  padding: 2px 8px;
-  border-radius: 999px;
+  border-color: rgb(80 214 155 / 30%);
+  color: var(--exora-green);
 }
 
 .descriptive-details {
-  display: flex;
-  flex-direction: column;
+  display: grid;
   gap: 10px;
 }
 
 .descriptive-block {
-  padding: 10px 12px;
-  border-radius: 6px;
-  border: 1px solid #e5e7eb;
-  background-color: #ffffff;
+  padding: 12px;
+  border: 1px solid var(--exora-border);
+  border-radius: 10px;
+  background: var(--exora-surface);
 }
 
 .descriptive-block strong {
-  display: block;
-  font-size: 0.82rem;
-  text-transform: uppercase;
-  letter-spacing: 0.03em;
-  color: #4b5563;
-  margin-bottom: 4px;
+  color: var(--exora-teal);
+  font-size: 11px;
 }
 
 .descriptive-block p {
+  margin: 6px 0 0;
+  color: var(--exora-text-soft);
+  font-size: 11px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Teacher results and classrooms ---------- */
+
+.panel .exam-form {
+  margin-top: 12px;
+}
+
+.panel .exam-list {
+  margin-top: 14px;
+}
+
+.panel .exam-card {
   margin: 0;
-  font-size: 0.92rem;
-  color: #1f2937;
-  white-space: pre-wrap;
+}
+
+.panel .question-list {
+  margin-top: 14px;
+}
+
+.panel .question-card {
+  margin: 0;
+}
+
+.panel .empty-state {
+  margin-top: 12px;
+}
+
+.panel .field {
+  margin-bottom: 3px;
+}
+
+.panel-subtitle {
+  max-width: 650px;
+}
+
+.form-actions .primary-button,
+.form-actions .secondary-button {
+  flex: 0 0 auto;
+}
+
+.panel > .alert:first-child {
+  margin-top: 0;
+}
+
+/* ---------- Login page ---------- */
+
+.login-page {
+  display: grid;
+  min-height: calc(100vh - 1px);
+  place-items: center;
+  padding: 38px 22px;
+  background:
+    radial-gradient(
+      ellipse at 15% 15%,
+      rgb(14 159 138 / 12%),
+      transparent 38%
+    ),
+    radial-gradient(
+      ellipse at 90% 90%,
+      rgb(35 92 142 / 18%),
+      transparent 40%
+    ),
+    var(--exora-bg);
+  color: var(--exora-text);
+}
+
+.login-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(350px, 0.85fr);
+  width: min(100%, 960px);
+  min-height: 570px;
+  overflow: hidden;
+  border: 1px solid var(--exora-border);
+  border-radius: 24px;
+  background: var(--exora-surface);
+  box-shadow: 0 25px 75px rgb(0 0 0 / 28%);
+}
+
+.login-brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 42px;
+  background:
+    radial-gradient(
+      circle at 85% 15%,
+      rgb(14 159 138 / 18%),
+      transparent 35%
+    ),
+    linear-gradient(145deg, #102a3c, #091827 75%);
+  color: #edf8fa;
+}
+
+.login-brand__top {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.login-brand__mark {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  background: var(--exora-teal);
+  color: #06201f;
+  font-size: 23px;
+  font-weight: 900;
+}
+
+.login-brand__name {
+  color: #f0fbfc;
+  font-size: 23px;
+  font-weight: 850;
+  letter-spacing: -0.8px;
+}
+
+.login-brand__content {
+  max-width: 390px;
+  margin: 45px 0;
+}
+
+.login-brand__eyebrow,
+.login-card__eyebrow {
+  margin: 0 0 14px;
+  color: var(--exora-teal);
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.16em;
+}
+
+.login-brand__content h1 {
+  margin: 0;
+  color: #f3fbfc;
+  font-size: clamp(34px, 4vw, 48px);
+  font-weight: 850;
+  letter-spacing: -2px;
+  line-height: 1.12;
+}
+
+.login-brand__description {
+  margin: 18px 0 0;
+  color: #b4c9d2;
+  font-size: 13px;
+  line-height: 1.8;
+}
+
+.login-brand__features {
+  display: grid;
+  gap: 13px;
+  margin-top: 34px;
+}
+
+.login-brand__features > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #d2e2e7;
+  font-size: 12px;
+}
+
+.login-brand__feature-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: rgb(14 159 138 / 15%);
+  color: var(--exora-teal);
+  font-weight: 900;
+}
+
+.login-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 35px clamp(24px, 4vw, 48px);
+  background: var(--exora-surface);
+}
+
+.login-card__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 42px;
+}
+
+.login-mobile-brand {
+  display: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 35px;
+  padding: 7px 11px;
+  border: 1px solid var(--exora-border);
+  border-radius: 999px;
+  background: var(--exora-bg-soft);
+  color: var(--exora-text-soft);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  border-color: var(--exora-teal);
+  color: var(--exora-teal);
+}
+
+.theme-toggle > span:first-child {
+  font-size: 15px;
+}
+
+.login-card__eyebrow {
+  margin-bottom: 8px;
+}
+
+.login-card h2 {
+  margin: 0;
+  color: var(--exora-text);
+  font-size: 30px;
+  font-weight: 850;
+  letter-spacing: -1.1px;
+}
+
+.login-card__subtitle {
+  margin: 8px 0 25px;
+  color: var(--exora-muted);
+  font-size: 12px;
+}
+
+.login-form {
+  display: grid;
+  gap: 17px;
+}
+
+.login-field {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.login-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.login-password-wrap input {
+  padding-right: 65px;
+}
+
+.login-password-toggle {
+  position: absolute;
+  right: 10px;
+  padding: 5px;
+  border: 0;
+  background: transparent;
+  color: var(--exora-teal);
+  font-size: 10px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.login-submit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 47px;
+  margin-top: 5px;
+  padding: 11px 16px;
+  border: 1px solid var(--exora-teal);
+  border-radius: 10px;
+  background: var(--exora-teal);
+  color: #06201f;
+  font-size: 13px;
+  font-weight: 850;
+  cursor: pointer;
+  transition:
+    transform 160ms ease,
+    background 160ms ease;
+}
+
+.login-submit:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: var(--exora-teal-dark);
+  color: white;
+}
+
+.login-submit span {
+  font-size: 18px;
+}
+
+.login-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.login-alert {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--exora-border);
+  border-radius: 9px;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.login-alert--error {
+  border-color: rgb(255 119 126 / 30%);
+  background: rgb(255 119 126 / 9%);
+  color: var(--exora-red);
+}
+
+.login-alert--success {
+  border-color: rgb(80 214 155 / 30%);
+  background: rgb(80 214 155 / 9%);
+  color: var(--exora-green);
+}
+
+.login-register {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 25px;
+  color: var(--exora-muted);
+  font-size: 11px;
+}
+
+.login-register a {
+  color: var(--exora-teal);
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.login-register a:hover {
+  text-decoration: underline;
+}
+
+.login-card__note {
+  margin: 22px 0 0;
+  color: var(--exora-muted);
+  font-size: 10px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* ---------- Student dashboard ---------- */
+
+.student-dashboard,
+.student-dashboard *,
+.student-dashboard *::before,
+.student-dashboard *::after {
+  box-sizing: border-box;
+}
+
+.student-dashboard {
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  padding: 25px 0 40px;
+  background: transparent;
+  color: var(--exora-text);
+}
+
+.student-dashboard__content {
+  width: min(1120px, calc(100% - 40px));
+  min-width: 0;
+  margin: 0 auto;
+}
+
+.student-dashboard__welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 18px;
+  padding: 24px 27px;
+  border: 1px solid var(--exora-border);
+  border-radius: 18px;
+  background:
+    radial-gradient(
+      ellipse at 90% 10%,
+      rgb(14 159 138 / 12%),
+      transparent 48%
+    ),
+    var(--exora-surface);
+  box-shadow: var(--exora-shadow);
+}
+
+.student-dashboard__identity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.student-dashboard__avatar {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: var(--exora-teal);
+  color: #06201f;
+  font-size: 20px;
+  font-weight: 900;
+}
+
+.student-dashboard__eyebrow {
+  margin: 0 0 6px;
+  color: var(--exora-teal);
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.13em;
+}
+
+.student-dashboard__welcome h1 {
+  margin: 0;
+  color: var(--exora-text);
+  font-size: clamp(24px, 3.4vw, 34px);
+  letter-spacing: -0.04em;
+}
+
+.student-dashboard__welcome p:last-child {
+  margin: 7px 0 0;
+  color: var(--exora-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.student-dashboard__summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 13px;
+  margin-bottom: 16px;
+}
+
+.student-dashboard__stat {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 82px;
+  padding: 14px 16px;
+  border: 1px solid var(--exora-border);
+  border-radius: 15px;
+  background: var(--exora-surface);
+  box-shadow: var(--exora-shadow);
+}
+
+.student-dashboard__stat-icon,
+.student-dashboard__section-icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  border-radius: 12px;
+  background: rgb(245 198 108 / 12%);
+  color: var(--exora-yellow);
+  font-weight: 800;
+}
+
+.student-dashboard__stat-icon--blue,
+.student-dashboard__section-icon--blue {
+  background: rgb(104 169 255 / 12%);
+  color: var(--exora-blue);
+}
+
+.student-dashboard__stat p {
+  margin: 0 0 3px;
+  color: var(--exora-muted);
+  font-size: 11px;
+}
+
+.student-dashboard__stat strong,
+.student-dashboard__stat small {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.student-dashboard__stat strong {
+  color: var(--exora-text);
+  font-size: 18px;
+}
+
+.student-dashboard__stat small {
+  margin-top: 3px;
+  color: var(--exora-muted);
+  font-size: 11px;
+}
+
+.student-dashboard__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.student-dashboard__card,
+.student-dashboard__attempt {
+  min-width: 0;
+  padding: 21px;
+  border: 1px solid var(--exora-border);
+  border-radius: 16px;
+  background: var(--exora-surface);
+  box-shadow: var(--exora-shadow);
+}
+
+.student-dashboard__section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.student-dashboard__section-heading h2,
+.student-dashboard__attempt-header h2 {
+  margin: 0;
+  color: var(--exora-text);
+  font-size: 19px;
+  letter-spacing: -0.02em;
+}
+
+.student-dashboard__section-icon {
+  width: 37px;
+  height: 37px;
+}
+
+.student-dashboard__description {
+  margin: 9px 0 16px;
+  color: var(--exora-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.student-dashboard__join-form {
+  display: grid;
+  gap: 7px;
+}
+
+.student-dashboard__join-form label {
+  color: var(--exora-text-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.student-dashboard__join-controls {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+
+.student-dashboard__join-controls input {
+  flex: 1 1 auto;
+  text-transform: uppercase;
+}
+
+.student-dashboard__join-controls input,
+.student-dashboard__question textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 43px;
+  padding: 10px 12px;
+  border: 1px solid var(--exora-border-strong);
+  border-radius: 10px;
+  background: var(--exora-bg-soft);
+  color: var(--exora-text);
+  font: inherit;
+}
+
+.student-dashboard__join-controls input:focus,
+.student-dashboard__question textarea:focus {
+  border-color: var(--exora-teal);
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(14 159 138 / 12%);
+}
+
+.student-dashboard__primary-button {
+  flex: 0 0 auto;
+  min-height: 42px;
+  max-width: 100%;
+  padding: 0 14px;
+}
+
+.student-dashboard__classroom-list,
+.student-dashboard__exam-list,
+.student-dashboard__question-list {
+  display: grid;
+  gap: 9px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.student-dashboard__classroom-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--exora-border);
+  border-radius: 11px;
+  background: var(--exora-bg-soft);
+  color: var(--exora-text-soft);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.student-dashboard__classroom-mark {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--exora-teal-soft);
+  color: var(--exora-teal);
+  font-weight: 800;
+}
+
+.student-dashboard__empty {
+  margin-top: 14px;
+  padding: 16px;
+  border: 1px dashed var(--exora-border-strong);
+  border-radius: 12px;
+  background: var(--exora-bg-soft);
+  color: var(--exora-text-soft);
+  font-size: 12px;
+}
+
+.student-dashboard__empty p {
+  margin: 5px 0 0;
+  color: var(--exora-muted);
+  line-height: 1.5;
+}
+
+.student-dashboard__loading {
+  color: var(--exora-muted);
+  font-size: 12px;
+}
+
+.student-dashboard__exam {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--exora-border);
+  border-radius: 12px;
+  background: var(--exora-bg-soft);
+}
+
+.student-dashboard__exam-heading,
+.student-dashboard__exam-footer {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.student-dashboard__exam-heading > div {
+  min-width: 0;
+}
+
+.student-dashboard__exam h3 {
+  margin: 0;
+  color: var(--exora-text);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.student-dashboard__exam p {
+  margin: 6px 0 0;
+  color: var(--exora-muted);
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.student-dashboard__exam-status {
+  flex: 0 0 auto;
+  padding: 5px 8px;
+  border: 1px solid rgb(80 214 155 / 25%);
+  border-radius: 999px;
+  background: rgb(80 214 155 / 9%);
+  color: var(--exora-green);
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.student-dashboard__exam-footer {
+  align-items: center;
+  margin-top: 12px;
+  color: var(--exora-muted);
+  font-size: 11px;
+}
+
+.student-dashboard__results {
+  min-width: 0;
+  margin-top: 16px;
+}
+
+.student-dashboard__results > .panel {
+  min-width: 0;
+  margin: 0;
+  padding: 22px;
+  border: 1px solid var(--exora-border);
+  border-radius: 16px;
+  background: var(--exora-surface);
+  box-shadow: var(--exora-shadow);
+}
+
+.student-dashboard__results .panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.student-dashboard__results :is(
+  ul,
+  .exam-list,
+  .results-list,
+  .student-results-list
+) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.student-dashboard__results :is(
+  li,
+  .exam-card,
+  .result-card,
+  .student-result-card,
+  .result-item
+) {
+  min-width: 0;
+  margin: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--exora-border);
+  border-radius: 12px;
+  background: var(--exora-bg-soft);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.student-dashboard__results :is(
+  li,
+  .exam-card,
+  .result-card,
+  .student-result-card,
+  .result-item
+) p {
+  margin: 5px 0;
+  color: var(--exora-text-soft);
+  line-height: 1.45;
+}
+
+.student-dashboard__attempt {
+  margin-top: 6px;
+}
+
+.student-dashboard__attempt-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 15px;
+}
+
+.student-dashboard__timer {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 3px;
+  padding: 10px 13px;
+  border: 1px solid rgb(245 198 108 / 30%);
+  border-radius: 12px;
+  background: rgb(245 198 108 / 9%);
+  color: var(--exora-yellow);
+}
+
+.student-dashboard__timer span {
+  font-size: 10px;
+}
+
+.student-dashboard__timer strong {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.student-dashboard__question-list {
+  gap: 12px;
+}
+
+.student-dashboard__question {
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid var(--exora-border);
+  border-radius: 13px;
+  background: var(--exora-bg-soft);
+}
+
+.student-dashboard__question-heading {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--exora-teal);
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.student-dashboard__question h3 {
+  margin: 10px 0 14px;
+  color: var(--exora-text);
+  font-size: 14px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.student-dashboard__choices {
+  display: grid;
+  gap: 8px;
+}
+
+.student-dashboard__choices label {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--exora-border);
+  border-radius: 9px;
+  background: var(--exora-surface);
+  color: var(--exora-text-soft);
+  font-size: 12px;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+.student-dashboard__choices label:has(input:checked) {
+  border-color: var(--exora-teal);
+  background: var(--exora-teal-soft);
+}
+
+.student-dashboard__choices input {
+  flex: 0 0 auto;
+  margin-top: 3px;
+  accent-color: var(--exora-teal);
+}
+
+.student-dashboard__choices label span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.student-dashboard__question textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.student-dashboard__submit-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.student-dashboard__submit-row p {
+  margin: 0;
+  color: var(--exora-muted);
+  font-size: 12px;
+}
+
+.student-dashboard__result {
+  margin-top: 18px;
+  padding: 22px;
+  border: 1px solid rgb(80 214 155 / 30%);
+  border-radius: 14px;
+  background: rgb(80 214 155 / 7%);
+  color: var(--exora-text);
+}
+
+.student-dashboard__result-check {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 12px;
+  border-radius: 50%;
+  background: rgb(80 214 155 / 15%);
+  color: var(--exora-green);
+  font-weight: 800;
+}
+
+.student-dashboard__result h3 {
+  margin: 0 0 10px;
+  color: var(--exora-green);
+}
+
+.student-dashboard__result p {
+  color: var(--exora-text-soft);
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- Admin dashboard ---------- */
+
+.admin-dashboard {
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  padding: 32px 0 48px;
+  background: transparent;
+  color: var(--exora-text);
+}
+
+.admin-dashboard__content {
+  width: min(1400px, calc(100% - 64px));
+  margin: 0 auto;
+  min-width: 0;
+}
+
+/* Welcome */
+
+.admin-dashboard__welcome {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+  min-height: 160px;
+  margin-bottom: 24px;
+  padding: 30px 34px;
+  border: 1px solid var(--exora-border);
+  border-radius: 18px;
+  background:
+    radial-gradient(
+      ellipse at 90% 10%,
+      rgb(14 159 138 / 12%),
+      transparent 45%
+    ),
+    var(--exora-surface);
+  box-shadow: var(--exora-shadow);
+}
+
+.admin-dashboard__welcome h1 {
+  margin: 0;
+  color: var(--exora-text);
+  font-size: clamp(26px, 2.2vw, 32px);
+  line-height: 1.25;
+  letter-spacing: -0.8px;
+}
+
+.admin-dashboard__welcome p {
+  margin: 10px 0 0;
+  color: var(--exora-text-soft);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.admin-dashboard__welcome-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-dashboard__role {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  margin: 0;
+  padding: 8px 15px;
+  border: 1px solid rgb(14 159 138 / 30%);
+  border-radius: 999px;
+  background: var(--exora-teal-soft);
+  color: var(--exora-teal);
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: 0.09em;
+}
+
+/* Statistics */
+
+.admin-dashboard__summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 24px;
+}
+
+.admin-summary-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+  min-height: 112px;
+  padding: 23px 25px;
+  border: 1px solid var(--exora-border);
+  border-radius: 16px;
+  background: var(--exora-surface);
+  box-shadow: var(--exora-shadow);
+}
+
+.admin-summary-card__icon {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--exora-teal-soft);
+  color: var(--exora-teal);
+  font-size: 22px;
+  font-weight: 850;
+}
+
+.admin-summary-card__icon--blue {
+  background: rgb(104 169 255 / 12%);
+  color: var(--exora-blue);
+}
+
+.admin-summary-card__icon--green {
+  background: rgb(80 214 155 / 12%);
+  color: var(--exora-green);
+}
+
+.admin-summary-card p {
+  margin: 0 0 7px;
+  color: var(--exora-muted);
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.admin-summary-card strong {
+  display: block;
+  color: var(--exora-text);
+  font-size: 22px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.admin-summary-card__email {
+  max-width: 100%;
+  font-size: 15px !important;
+}
+
+/* Teacher management */
+
+.admin-dashboard__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 24px;
+  min-width: 0;
+}
+
+.admin-dashboard__card {
+  min-width: 0;
+  padding: 30px;
+  border: 1px solid var(--exora-border);
+  border-radius: 18px;
+  background: var(--exora-surface);
+  box-shadow: var(--exora-shadow);
+}
+
+.admin-dashboard__eyebrow {
+  margin: 0 0 8px;
+  color: var(--exora-teal);
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 0.12em;
+}
+
+.admin-dashboard__section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0;
+  color: var(--exora-text);
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
+.admin-dashboard__section-heading h2 {
+  margin: 0;
+  color: var(--exora-text);
+  font-size: 21px;
+  line-height: 1.35;
+}
+
+.admin-dashboard__section-icon {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: 0;
+  border-radius: 13px;
+  background: var(--exora-teal-soft);
+  color: var(--exora-teal);
+  font-size: 22px;
+}
+
+.admin-dashboard__description {
+  margin: 13px 0 22px;
+  color: var(--exora-text-soft);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+/* Form */
+
+.admin-dashboard .exam-form {
+  gap: 19px;
+}
+
+.admin-dashboard .field {
+  gap: 8px;
+  margin-bottom: 17px;
+}
+
+.admin-dashboard .field label {
+  color: var(--exora-text);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.admin-dashboard .field input,
+.admin-dashboard .field select,
+.admin-dashboard .field textarea {
+  width: 100%;
+  min-height: 49px;
+  padding: 12px 15px;
+  font-size: 14px;
+}
+
+.admin-dashboard .field-hint {
+  color: var(--exora-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.admin-dashboard__primary-button,
+.admin-dashboard__secondary-button {
+  min-height: 46px;
+  padding: 11px 19px;
+  font-size: 14px;
+  font-weight: 750;
+}
+
+.admin-dashboard__primary-button {
+  width: 100%;
+}
+
+/* Teacher account list */
+
+.admin-teacher-list {
+  display: grid;
+  gap: 12px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-teacher-row {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--exora-border);
+  border-radius: 13px;
+  background: var(--exora-bg-soft);
+}
+
+.admin-teacher-row__avatar {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  background: var(--exora-teal-soft);
+  color: var(--exora-teal);
+  font-size: 17px;
+  font-weight: 850;
+}
+
+.admin-teacher-row__details {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+
+.admin-teacher-row__details strong {
+  color: var(--exora-text);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.admin-teacher-row__details span {
+  color: var(--exora-muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.admin-teacher-row__role {
+  flex: 0 0 auto;
+  margin-left: auto;
+  padding: 6px 10px;
+  border: 1px solid rgb(14 159 138 / 25%);
+  border-radius: 999px;
+  background: var(--exora-teal-soft);
+  color: var(--exora-teal);
+  font-size: 11px;
+  font-weight: 850;
+}
+
+/* Empty states */
+
+.admin-dashboard__empty {
+  margin-top: 17px;
+  padding: 20px;
+  border: 1px dashed var(--exora-border-strong);
+  border-radius: 12px;
+  background: var(--exora-bg-soft);
+  color: var(--exora-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* Legacy exams */
+
+.admin-dashboard__legacy {
+  width: 100%;
+  min-width: 0;
+  margin-top: 24px;
+  padding: 28px 30px;
+  border: 1px solid var(--exora-border);
+  border-radius: 18px;
+  background: var(--exora-surface);
+  box-shadow: var(--exora-shadow);
+}
+
+.admin-dashboard__legacy-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  width: 100%;
+  min-height: 46px;
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  color: var(--exora-text);
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-dashboard__legacy-toggle:hover {
+  color: var(--exora-teal);
+}
+
+.admin-dashboard__legacy-content {
+  min-width: 0;
+  margin-top: 22px;
+  padding-top: 22px;
+  border-top: 1px solid var(--exora-border);
+}
+
+.admin-dashboard__footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 26px;
+  padding: 18px 4px;
+  border-top: 1px solid var(--exora-border);
+  color: var(--exora-muted);
+  font-size: 12px;
+}
+
+/* Tablet */
+
+@media (max-width: 900px) {
+  .admin-dashboard__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-dashboard__content {
+    width: calc(100% - 40px);
+  }
+}
+
+/* Mobile */
+
+@media (max-width: 650px) {
+  .admin-dashboard {
+    padding-top: 18px;
+  }
+
+  .admin-dashboard__content {
+    width: calc(100% - 28px);
+  }
+
+  .admin-dashboard__welcome {
+    align-items: flex-start;
+    flex-direction: column;
+    min-height: auto;
+    padding: 22px;
+  }
+
+  .admin-dashboard__welcome h1 {
+    font-size: 26px;
+  }
+
+  .admin-dashboard__summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .admin-summary-card {
+    min-height: 88px;
+    padding: 18px;
+  }
+
+  .admin-dashboard__card {
+    padding: 22px;
+  }
+
+  .admin-dashboard__legacy {
+    padding: 21px;
+  }
+
+  .admin-dashboard__legacy-toggle {
+    font-size: 17px;
+  }
+
+  .admin-dashboard__footer {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 380px) {
+  .admin-dashboard__content {
+    width: calc(100% - 20px);
+  }
+
+  .admin-dashboard__card,
+  .admin-dashboard__legacy {
+    padding: 17px;
+  }
+
+  .admin-summary-card {
+    gap: 13px;
+    padding: 15px;
+  }
+
+  .admin-summary-card__icon {
+    width: 44px;
+    height: 44px;
+  }
+
+  .admin-dashboard__section-heading h2 {
+    font-size: 19px;
+  }
+}
+
+
+/* ---------- Responsive layouts ---------- */
+
+@media (max-width: 900px) {
+  .exora-header {
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+
+  .exam-layout {
+    grid-template-columns: minmax(0, 1fr);
+    width: calc(100% - 32px);
+  }
+
+  .login-shell {
+    grid-template-columns: minmax(0, 0.9fr) minmax(340px, 1fr);
+  }
+
+  .login-brand {
+    padding: 30px;
+  }
+
+  .admin-dashboard__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 780px) {
+  .student-dashboard__content,
+  .admin-dashboard__content {
+    width: calc(100% - 28px);
+  }
+
+  .student-dashboard__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .student-dashboard__summary,
+  .admin-dashboard__summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .student-dashboard__stat--profile {
+    grid-column: 1 / -1;
+  }
+
+  .login-shell {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 520px;
+  }
+
+  .login-brand {
+    display: none;
+  }
+
+  .login-mobile-brand {
+    display: flex;
+  }
+
+  .login-card {
+    padding: 30px;
+  }
+
+  .login-card__topbar {
+    margin-bottom: 32px;
+  }
+}
+
+@media (max-width: 650px) {
+  .exora-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .exora-header > .form-actions {
+    justify-content: flex-start;
+    width: 100%;
+  }
+
+  .health-indicator {
+    align-self: flex-start;
+  }
+
+  .field-row,
+  .choices-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .field--narrow {
+    max-width: none;
+  }
+
+  .student-dashboard__results :is(
+    ul,
+    .exam-list,
+    .results-list,
+    .student-results-list
+  ) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .student-dashboard__results > .panel {
+    padding: 16px;
+  }
+
+  .admin-dashboard__summary {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  .login-page {
+    padding: 15px 10px;
+  }
+
+  .login-card {
+    padding: 22px 18px;
+  }
+
+  .login-card h2 {
+    font-size: 26px;
+  }
+
+  .login-card__topbar {
+    margin-bottom: 27px;
+  }
+
+  .student-dashboard,
+  .admin-dashboard {
+    padding-top: 14px;
+  }
+
+  .student-dashboard__content,
+  .admin-dashboard__content {
+    width: calc(100% - 20px);
+  }
+
+  .student-dashboard__welcome,
+  .admin-dashboard__welcome {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 18px;
+  }
+
+  .student-dashboard__identity {
+    align-items: flex-start;
+  }
+
+  .student-dashboard__avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+
+  .student-dashboard__summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+
+  .student-dashboard__stat--profile {
+    grid-column: auto;
+  }
+
+  .student-dashboard__card,
+  .student-dashboard__attempt {
+    padding: 16px;
+  }
+
+  .student-dashboard__join-controls,
+  .student-dashboard__exam-footer,
+  .student-dashboard__submit-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .student-dashboard__join-controls button,
+  .student-dashboard__exam-footer button,
+  .student-dashboard__submit-row button,
+  .student-dashboard__logout,
+  .student-dashboard__secondary-button,
+  .student-dashboard__result button {
+    width: 100%;
+  }
+
+  .student-dashboard__attempt-header {
+    flex-direction: column;
+  }
+
+  .student-dashboard__timer {
+    width: 100%;
+  }
+
+  .student-dashboard__exam-heading {
+    flex-direction: column;
+  }
+
+  .admin-dashboard__welcome-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .admin-dashboard__welcome-actions button {
+    flex: 1 1 auto;
+  }
+
+  .panel {
+    padding: 16px;
+  }
+
+  .exam-layout {
+    width: calc(100% - 20px);
+    margin-top: 15px;
+  }
+
+  .exam-card-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .exam-card-header button {
+    width: 100%;
+  }
+
+  .exam-meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .form-actions .primary-button,
+  .form-actions .secondary-button {
+    width: 100%;
+  }
+
+  .panel-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .panel-header button {
+    width: 100%;
+  }
+
+  .register-page,
+  .registration-page {
+    width: calc(100% - 20px);
+    margin: 15px auto;
+    padding: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+html,
+body,
+#root {
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
+  margin: 0;
+}
+
+.exora-page {
+  width: 100%;
+  min-height: 100vh;
+  min-width: 0;
+}
+
+/* Header: brand on left, backend status on right */
+.exora-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  width: 100%;
+  min-width: 0;
+}
+
+.exora-header > div:first-child {
+  min-width: 0;
+}
+
+.exora-header .health-indicator {
+  margin-left: auto;
+  flex: 0 0 auto;
+}
+
+/* LOGIN PAGE */
+.login-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: calc(100vh - 100px);
+  padding: 30px clamp(20px, 5vw, 76px) 42px;
+  overflow: visible;
+}
+
+.login-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  width: min(100%, 1320px);
+  min-width: 0;
+  min-height: 590px;
+  margin: auto;
+  overflow: hidden;
+  border-radius: 24px;
+}
+
+/* Branding panel */
+.login-brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding: clamp(34px, 4vw, 66px);
+}
+
+.login-brand__top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.login-brand__content {
+  width: 100%;
+  max-width: 520px;
+  margin: auto 0;
+  padding: 38px 0;
+}
+
+.login-brand__content h1 {
+  max-width: 500px;
+  font-size: clamp(34px, 3.3vw, 52px);
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+}
+
+.login-brand__description {
+  max-width: 440px;
+  line-height: 1.75;
+}
+
+.login-brand__features {
+  display: grid;
+  gap: 16px;
+  margin-top: 30px;
+}
+
+.login-brand__features > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* Authentication panel */
+.login-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: clamp(36px, 4.5vw, 72px);
+}
+
+.login-card__topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 30px;
+}
+
+.login-mobile-brand {
+  display: none;
+  align-items: center;
+  gap: 10px;
+}
+
+.login-card__eyebrow {
+  margin-bottom: 10px;
+}
+
+.login-card h2 {
+  font-size: clamp(27px, 2.5vw, 36px);
+  line-height: 1.2;
+}
+
+.login-card__subtitle {
+  margin-top: 10px;
+  line-height: 1.6;
+}
+
+.login-form {
+  display: grid;
+  gap: 20px;
+  width: 100%;
+  margin-top: 28px;
+}
+
+.login-field {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+
+.login-field input,
+.login-password-wrap input {
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  box-sizing: border-box;
+}
+
+.login-password-wrap {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.login-password-wrap input {
+  flex: 1 1 auto;
+}
+
+.login-password-toggle {
+  flex: 0 0 auto;
+  min-height: 42px;
+}
+
+.login-submit {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 5px;
+}
+
+.login-register {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+  margin-top: 28px;
+  text-align: center;
+}
+
+.login-card__note {
+  margin-top: 22px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+/* REGISTRATION PAGE */
+.student-register-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  min-height: calc(100vh - 100px);
+  padding: 30px clamp(20px, 5vw, 76px) 42px;
+  overflow: visible;
+}
+
+.student-register-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  width: min(100%, 1320px);
+  min-width: 0;
+  min-height: 620px;
+  margin: auto;
+  overflow: hidden;
+  border-radius: 24px;
+}
+
+.student-register-intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding: clamp(34px, 4vw, 66px);
+}
+
+.student-register-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.student-register-intro__message {
+  width: 100%;
+  max-width: 520px;
+  margin: auto 0;
+  padding: 36px 0;
+}
+
+.student-register-intro__message h1 {
+  font-size: clamp(32px, 3.1vw, 48px);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.student-register-intro__message > p {
+  max-width: 440px;
+  line-height: 1.7;
+}
+
+.student-register-benefits {
+  display: grid;
+  gap: 14px;
+  margin-top: 28px;
+  padding: 0;
+  list-style: none;
+}
+
+.student-register-benefits li {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.student-register-intro__footer {
+  line-height: 1.6;
+}
+
+.student-register-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: clamp(34px, 4vw, 64px);
+}
+
+.student-register-card__heading {
+  margin-bottom: 22px;
+}
+
+.student-register-card__heading h2 {
+  font-size: clamp(26px, 2.5vw, 35px);
+  line-height: 1.2;
+}
+
+.student-register-card__heading > p:last-child {
+  line-height: 1.6;
+}
+
+.student-register-form {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  min-width: 0;
+}
+
+.student-register-form .field {
+  min-width: 0;
+}
+
+.student-register-form input {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  box-sizing: border-box;
+}
+
+.student-register-password {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.student-register-password input {
+  flex: 1 1 auto;
+}
+
+.student-register-password__toggle {
+  flex: 0 0 auto;
+  min-height: 42px;
+}
+
+.student-register-submit {
+  width: 100%;
+  min-height: 52px;
+  margin-top: 8px;
+}
+
+.student-register-signin {
+  margin-top: 24px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.student-register-message {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* TABLET: reduce panel padding and typography */
+@media (max-width: 1000px) {
+  .login-page,
+  .student-register-page {
+    min-height: calc(100vh - 90px);
+    padding: 24px;
+  }
+
+  .login-shell,
+  .student-register-layout {
+    min-height: 560px;
+  }
+
+  .login-brand,
+  .student-register-intro {
+    padding: 30px;
+  }
+
+  .login-card,
+  .student-register-card {
+    padding: 30px;
+  }
+
+  .login-brand__content h1,
+  .student-register-intro__message h1 {
+    font-size: clamp(30px, 4vw, 40px);
+  }
+}
+
+/* Narrow tablet: stack panels before they become cramped */
+@media (max-width: 760px) {
+  .login-page,
+  .student-register-page {
+    align-items: flex-start;
+    min-height: auto;
+    padding: 22px 18px 34px;
+  }
+
+  .login-shell,
+  .student-register-layout {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 560px);
+    min-height: 0;
+    border-radius: 20px;
+  }
+
+  .login-brand,
+  .student-register-intro {
+    padding: 28px 30px;
+  }
+
+  .login-brand__content,
+  .student-register-intro__message {
+    margin: 22px 0;
+    padding: 8px 0;
+  }
+
+  .login-brand__content h1,
+  .student-register-intro__message h1 {
+    max-width: 500px;
+    font-size: clamp(29px, 5vw, 38px);
+  }
+
+  .login-brand__features {
+    gap: 11px;
+    margin-top: 20px;
+  }
+
+  .student-register-benefits {
+    gap: 10px;
+    margin-top: 18px;
+  }
+
+  .login-card,
+  .student-register-card {
+    padding: 32px 30px;
+  }
+
+  .login-mobile-brand {
+    display: flex;
+  }
+
+  .login-card__topbar {
+    margin-bottom: 24px;
+  }
+}
+
+/* MOBILE */
+@media (max-width: 520px) {
+  .exora-header {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .exora-header .health-indicator {
+    width: 100%;
+    margin: 0;
+  }
+
+  .login-page,
+  .student-register-page {
+    padding: 12px 12px 24px;
+  }
+
+  .login-shell,
+  .student-register-layout {
+    width: 100%;
+    border-radius: 16px;
+  }
+
+  .login-brand,
+  .student-register-intro {
+    padding: 22px 20px;
+  }
+
+  .login-brand__content,
+  .student-register-intro__message {
+    margin: 15px 0;
+    padding: 0;
+  }
+
+  .login-brand__content h1,
+  .student-register-intro__message h1 {
+    font-size: clamp(26px, 7vw, 32px);
+    line-height: 1.17;
+  }
+
+  .login-brand__description,
+  .student-register-intro__message > p {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  .login-brand__features {
+    gap: 10px;
+    margin-top: 16px;
+    font-size: 12px;
+  }
+
+  .student-register-benefits {
+    gap: 9px;
+    margin-top: 15px;
+    font-size: 12px;
+  }
+
+  .student-register-intro__footer {
+    margin: 8px 0 0;
+    font-size: 11px;
+  }
+
+  .login-card,
+  .student-register-card {
+    padding: 24px 20px 28px;
+  }
+
+  .login-card__topbar {
+    margin-bottom: 22px;
+  }
+
+  .login-card h2,
+  .student-register-card__heading h2 {
+    font-size: 26px;
+  }
+
+  .login-form {
+    gap: 16px;
+    margin-top: 22px;
+  }
+
+  .student-register-form {
+    gap: 14px;
+  }
+
+  .login-field input,
+  .login-password-wrap input,
+  .student-register-form input {
+    min-height: 48px;
+    font-size: 16px;
+  }
+
+  .login-submit,
+  .student-register-submit {
+    min-height: 50px;
+  }
+
+  .login-register,
+  .student-register-signin {
+    margin-top: 22px;
+    font-size: 13px;
+  }
+
+  .login-card__note {
+    margin-top: 16px;
+    font-size: 11px;
+  }
+}
+
+/* Very narrow phones */
+@media (max-width: 380px) {
+  .login-page,
+  .student-register-page {
+    padding-right: 9px;
+    padding-left: 9px;
+  }
+
+  .login-brand,
+  .student-register-intro {
+    padding: 19px 16px;
+  }
+
+  .login-card,
+  .student-register-card {
+    padding: 22px 16px 24px;
+  }
+
+  .login-card__topbar {
+    align-items: flex-start;
+  }
+
+  .theme-toggle {
+    max-width: 100%;
+  }
+}
+
+/* Short laptop screens: prevent vertical clipping */
+@media (min-width: 761px) and (max-height: 800px) {
+  .login-page,
+  .student-register-page {
+    align-items: flex-start;
+    min-height: auto;
+    padding-top: 20px;
+    padding-bottom: 24px;
+  }
+
+  .login-shell,
+  .student-register-layout {
+    min-height: 0;
+  }
+
+  .login-brand,
+  .student-register-intro,
+  .login-card,
+  .student-register-card {
+    padding-top: 28px;
+    padding-bottom: 28px;
+  }
+
+  .login-brand__content,
+  .student-register-intro__message {
+    padding-top: 22px;
+    padding-bottom: 22px;
+  }
+}
+
+/* Ensure long text and controls cannot force horizontal overflow */
+.login-page *,
+.student-register-page *,
+.login-page *::before,
+.login-page *::after,
+.student-register-page *::before,
+.student-register-page *::after {
+  box-sizing: border-box;
+}
+
+.login-page input,
+.student-register-page input,
+.login-page button,
+.student-register-page button {
+  max-width: 100%;
+}
+
+.login-brand,
+.login-card,
+.student-register-intro,
+.student-register-card {
+  overflow-wrap: anywhere;
+}
+/* ---------- Shared responsive application header ---------- */
+
+.exora-header {
+  min-width: 0;
+  padding: 18px max(20px, calc((100% - 1200px) / 2));
+}
+
+.exora-header-brand {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.exora-header-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.exora-header-actions nav.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+}
+
+.exora-header-actions .theme-toggle {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.exora-header-actions .health-indicator {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+/* Tablet and mobile header */
+@media (max-width: 650px) {
+  .exora-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px 18px;
+  }
+
+  .exora-header-actions {
+    justify-content: flex-start;
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .exora-header-actions nav.form-actions {
+    justify-content: flex-start;
+    width: 100%;
+  }
+
+  .exora-header-actions .health-indicator {
+    width: 100%;
+  }
+}
+
+@media (max-width: 380px) {
+  .exora-header-actions nav.form-actions {
+    gap: 7px;
+  }
+
+  .exora-header-actions nav.form-actions button,
+  .exora-header-actions .theme-toggle {
+    max-width: 100%;
+    font-size: 11px;
+  }
+}
+/* ---------- Admin dashboard refinement ---------- */
+
+.admin-dashboard {
+  width: 100%;
+  min-width: 0;
+  padding: 30px 0 48px;
+}
+
+.admin-dashboard__content {
+  width: min(1200px, calc(100% - 40px));
+  margin: 0 auto;
+}
+
+.admin-dashboard__welcome {
+  min-height: 145px;
+  padding: 28px 30px;
+  margin-bottom: 22px;
+}
+
+.admin-dashboard__welcome h1 {
+  line-height: 1.2;
+}
+
+.admin-dashboard__welcome-actions {
+  align-self: center;
+}
+
+.admin-dashboard__role {
+  margin-top: 0;
+  padding: 7px 12px;
+  font-size: 10px;
+}
+
+.admin-dashboard__summary {
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.admin-summary-card {
+  min-height: 92px;
+  padding: 19px;
+  transition:
+    transform 160ms ease,
+    border-color 160ms ease;
+}
+
+.admin-summary-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--exora-border-strong);
+}
+
+.admin-dashboard__grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 20px;
+}
+
+.admin-dashboard__card {
+  min-width: 0;
+  padding: 25px;
+}
+
+.admin-dashboard__section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.admin-dashboard__section-heading h2 {
+  margin: 0;
+  color: var(--exora-text);
+  font-size: 19px;
+  line-height: 1.3;
+}
+
+.admin-dashboard__legacy {
+  width: 100%;
+  min-width: 0;
+  margin-top: 20px;
+  padding: 24px 25px;
+  border: 1px solid var(--exora-border);
+  border-radius: 16px;
+  background: var(--exora-surface);
+  box-shadow: var(--exora-shadow);
+}
+
+.admin-dashboard__legacy .admin-dashboard__description {
+  margin-bottom: 0;
+}
+
+.admin-dashboard__legacy-content {
+  min-width: 0;
+  margin-top: 20px;
+}
+
+.admin-dashboard__footer {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 25px;
+  padding: 16px 4px;
+  border-top: 1px solid var(--exora-border);
+  color: var(--exora-muted);
+  font-size: 11px;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+  .admin-dashboard__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Mobile */
+@media (max-width: 650px) {
+  .admin-dashboard {
+    padding-top: 18px;
+  }
+
+  .admin-dashboard__content {
+    width: calc(100% - 28px);
+  }
+
+  .admin-dashboard__welcome {
+    min-height: auto;
+    padding: 21px;
+  }
+
+  .admin-dashboard__summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+
+  .admin-summary-card {
+    min-height: 76px;
+  }
+
+  .admin-dashboard__card {
+    padding: 19px;
+  }
+
+  .admin-dashboard__legacy {
+    padding: 19px;
+  }
+
+  .admin-dashboard__legacy .admin-dashboard__section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-dashboard__legacy-toggle {
+    width: 100%;
+  }
+
+  .admin-dashboard__footer {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 380px) {
+  .admin-dashboard__content {
+    width: calc(100% - 20px);
+  }
+
+  .admin-dashboard__card,
+  .admin-dashboard__legacy {
+    padding: 15px;
+  }
+
+  .admin-dashboard__section-heading h2 {
+    font-size: 17px;
+  }
+}
+
+/* =========================================
+   EXORA ADMIN WORKSPACE
+   Premium navy + teal theme
+========================================= */
+
+.admin-dashboard-shell {
+  --admin-sidebar-width: 258px;
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  background: var(--exora-bg);
+  color: var(--exora-text);
+  font-family: inherit;
+}
+
+.admin-sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex: 0 0 var(--admin-sidebar-width);
+  flex-direction: column;
+  width: var(--admin-sidebar-width);
+  height: 100vh;
+  padding: 22px 14px;
+  background: #091827;
+  border-right: 1px solid rgb(255 255 255 / 7%);
+  transition: width 220ms ease, flex-basis 220ms ease;
+  z-index: 30;
+}
+
+.admin-sidebar__brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 48px;
+  padding: 0 7px;
+}
+
+.admin-sidebar__logo,
+.admin-sidebar__avatar,
+.admin-account__avatar {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 39px;
+  height: 39px;
+  border-radius: 12px;
+  color: #061a20;
+  background: linear-gradient(135deg, #45e0c9, #16a995);
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.admin-sidebar__brand-name {
+  color: #edf5fb;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.8px;
+}
+
+.admin-sidebar__collapse {
+  margin-left: auto;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgb(255 255 255 / 12%);
+  border-radius: 8px;
+  color: #b5c6d6;
+  background: transparent;
+  cursor: pointer;
+  font-size: 20px;
+}
+
+.admin-sidebar__collapse:hover,
+.admin-sidebar__link:hover {
+  background: rgb(14 159 138 / 10%);
+  color: #45e0c9;
+}
+
+.admin-sidebar__label {
+  margin: 39px 10px 13px;
+  color: #8197ab;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.admin-sidebar__nav {
+  display: grid;
+  gap: 7px;
+}
+
+.admin-sidebar__link {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: #b5c6d6;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 180ms ease, color 180ms ease;
+}
+
+.admin-sidebar__link.active {
+  border-color: rgb(14 159 138 / 17%);
+  background: rgb(14 159 138 / 12%);
+  color: #45e0c9;
+}
+
+.admin-sidebar__icon {
+  display: grid;
+  flex: 0 0 23px;
+  place-items: center;
+  font-size: 19px;
+}
+
+.admin-sidebar__bottom {
+  margin-top: auto;
+  padding: 17px 6px 3px;
+  border-top: 1px solid rgb(255 255 255 / 9%);
+}
+
+.admin-sidebar__admin-label {
+  display: block;
+  margin-bottom: 15px;
+  color: #8197ab;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+}
+
+.admin-sidebar__identity {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.admin-sidebar__avatar,
+.admin-account__avatar {
+  width: 35px;
+  height: 35px;
+  border-radius: 50%;
+  font-size: 14px;
+}
+
+.admin-sidebar__identity-text,
+.admin-account__details {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+}
+
+.admin-sidebar__identity-text strong,
+.admin-account__details strong {
+  overflow: hidden;
+  color: #edf5fb;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-sidebar__identity-text small,
+.admin-account__details small {
+  color: #8197ab;
+  font-size: 10px;
+}
+
+.admin-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.admin-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-height: 82px;
+  padding: 14px 34px;
+  border-bottom: 1px solid var(--exora-border);
+  background: var(--exora-surface);
+  backdrop-filter: blur(16px);
+}
+
+.admin-topbar__left,
+.admin-topbar__right,
+.admin-account {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.admin-topbar__breadcrumb {
+  margin: 0 0 4px;
+  color: var(--exora-muted);
+  font-size: 11px;
+}
+
+.admin-topbar h1 {
+  margin: 0;
+  color: var(--exora-text);
+  font-size: 19px;
+  font-weight: 750;
+}
+
+.admin-backend-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 10px;
+  border: 1px solid var(--exora-border);
+  border-radius: 20px;
+  color: var(--exora-text-soft);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.admin-backend-status > span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--exora-yellow);
+}
+
+.admin-backend-status.is-up > span {
+  background: var(--exora-green);
+}
+
+.admin-backend-status.is-down > span {
+  background: var(--exora-red);
+}
+
+.admin-account {
+  gap: 9px;
+}
+
+.admin-account__avatar {
+  width: 34px;
+  height: 34px;
+}
+
+.admin-logout-button {
+  padding: 9px 13px;
+  border: 1px solid var(--exora-border);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--exora-text-soft);
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.admin-logout-button:hover {
+  border-color: var(--exora-red);
+  color: var(--exora-red);
+}
+
+.admin-logout-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.admin-main__content {
+  width: min(1450px, 100%);
+  margin: 0 auto;
+  padding: 30px 34px 38px;
+}
+
+.admin-section {
+  display: grid;
+  gap: 23px;
+}
+
+.admin-dashboard__welcome {
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.admin-dashboard__welcome h2 {
+  margin: 8px 0;
+  color: var(--exora-text);
+  font-size: clamp(22px, 3vw, 30px);
+  letter-spacing: -0.8px;
+}
+
+.admin-dashboard__welcome p:last-child {
+  color: var(--exora-text-soft);
+}
+
+.admin-dashboard__summary {
+  margin-top: 0;
+}
+
+.admin-dashboard__grid {
+  align-items: start;
+}
+
+.admin-dashboard__card,
+.admin-dashboard__legacy {
+  min-width: 0;
+}
+
+
+.admin-settings {
+  max-width: 760px;
+}
+
+.admin-settings__section {
+  margin-top: 24px;
+  padding: 22px;
+  border: 1px solid var(--exora-border);
+  border-radius: 14px;
+  background: var(--exora-bg-soft);
+}
+
+.admin-settings__section-heading {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding-bottom: 19px;
+  border-bottom: 1px solid var(--exora-border);
+}
+
+.admin-settings__icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: var(--exora-teal-soft);
+  color: var(--exora-teal);
+  font-size: 23px;
+}
+
+.admin-settings__section-heading h3 {
+  margin: 0;
+  color: var(--exora-text);
+  font-size: 14px;
+}
+
+.admin-settings__section-heading p,
+.admin-settings__row p {
+  margin: 5px 0 0;
+  color: var(--exora-muted);
+  font-size: 12px;
+}
+
+.admin-settings__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 19px;
+}
+
+.admin-settings__row strong {
+  color: var(--exora-text);
+  font-size: 13px;
+}
+
+.admin-theme-toggle {
+  position: relative;
+  width: 48px;
+  height: 27px;
+  flex: 0 0 auto;
+  padding: 3px;
+  border: 1px solid var(--exora-border);
+  border-radius: 30px;
+  background: var(--exora-surface);
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.admin-theme-toggle.is-dark {
+  background: var(--exora-teal);
+  border-color: var(--exora-teal);
+}
+
+.admin-theme-toggle__knob {
+  display: block;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 20%);
+  transition: transform 0.2s ease;
+}
+
+.admin-theme-toggle.is-dark .admin-theme-toggle__knob {
+  transform: translateX(20px);
+}
+
+.admin-theme-toggle:focus-visible {
+  outline: 2px solid var(--exora-teal);
+  outline-offset: 3px;
+}
+
+
+.admin-mobile-menu {
+  display: none;
+  width: 39px;
+  height: 39px;
+  border: 1px solid var(--exora-border);
+  border-radius: 9px;
+  background: var(--exora-surface);
+  color: var(--exora-text);
+  cursor: pointer;
+  font-size: 19px;
+}
+
+.admin-sidebar-backdrop {
+  display: none;
+}
+
+.admin-dashboard-shell.sidebar-collapsed {
+  --admin-sidebar-width: 78px;
+}
+
+.admin-dashboard-shell.sidebar-collapsed .admin-sidebar__brand {
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 0;
+}
+
+.admin-dashboard-shell.sidebar-collapsed .admin-sidebar__collapse {
+  margin: 8px auto 0;
+}
+
+.admin-dashboard-shell.sidebar-collapsed .admin-sidebar__link {
+  justify-content: center;
+  padding: 0;
+}
+
+.admin-dashboard-shell.sidebar-collapsed .admin-sidebar__bottom {
+  display: flex;
+  justify-content: center;
+}
+
+.admin-dashboard-shell.sidebar-collapsed .admin-sidebar__identity {
+  justify-content: center;
+}
+
+/* Admin-only light theme */
+.admin-dashboard-shell[data-admin-theme="light"] {
+  --exora-bg: #f2f7fa;
+  --exora-bg-soft: #eaf2f6;
+  --exora-surface: #ffffff;
+  --exora-surface-raised: #f8fbfd;
+  --exora-surface-hover: #edf7f7;
+  --exora-border: #dce7ec;
+  --exora-border-strong: #c4d6df;
+  --exora-text: #172c3c;
+  --exora-text-soft: #40596c;
+  --exora-muted: #708696;
+  --exora-teal: #0E9F8A;
+  --exora-teal-dark: #0B3B3C;
+  --exora-teal-soft: rgb(14 159 138 / 10%);
+  --exora-blue: #326fd1;
+  --exora-green: #16875d;
+  --exora-red: #c83f4b;
+  --exora-yellow: #a87516;
+  --exora-shadow: 0 10px 28px rgb(25 55 75 / 7%);
+  background: var(--exora-bg);
+}
+
+.admin-dashboard-shell[data-admin-theme="light"] .admin-sidebar {
+  background: #ffffff;
+  border-right-color: #dce7ec;
+}
+
+.admin-dashboard-shell[data-admin-theme="light"] .admin-sidebar__brand-name,
+.admin-dashboard-shell[data-admin-theme="light"] .admin-sidebar__identity-text strong {
+  color: #172c3c;
+}
+
+.admin-dashboard-shell[data-admin-theme="light"] .admin-sidebar__link {
+  color: #40596c;
+}
+
+.admin-dashboard-shell[data-admin-theme="light"] .admin-sidebar__link.active {
+  color: #0B3B3C;
+}
+
+.admin-dashboard-shell[data-admin-theme="light"] .admin-sidebar__collapse {
+  color: #40596c;
+  border-color: #dce7ec;
+}
+
+.admin-dashboard-shell[data-admin-theme="light"] .admin-sidebar__bottom {
+  border-top-color: #dce7ec;
+}
+
+/* Responsive layout */
+@media (max-width: 1050px) {
+  .admin-dashboard-shell {
+    --admin-sidebar-width: 225px;
+  }
+
+  .admin-topbar {
+    padding-right: 22px;
+    padding-left: 22px;
+  }
+
+  .admin-main__content {
+    padding-right: 22px;
+    padding-left: 22px;
+  }
+}
+
+@media (max-width: 760px) {
+  .admin-sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 270px;
+    height: 100dvh;
+    transform: translateX(-105%);
+    transition: transform 220ms ease;
+    z-index: 100;
+  }
+
+  .admin-sidebar.mobile-open {
+    transform: translateX(0);
+  }
+
+  .admin-dashboard-shell.sidebar-collapsed .admin-sidebar {
+    width: 270px;
+  }
+
+  .admin-dashboard-shell.sidebar-collapsed .admin-sidebar__brand {
+    justify-content: flex-start;
+    padding: 0 7px;
+  }
+
+  .admin-dashboard-shell.sidebar-collapsed .admin-sidebar__collapse {
+    margin: 0 0 0 auto;
+  }
+
+  .admin-dashboard-shell.sidebar-collapsed .admin-sidebar__link {
+    justify-content: flex-start;
+    padding: 0 13px;
+  }
+
+  .admin-dashboard-shell.sidebar-collapsed .admin-sidebar__bottom {
+    display: block;
+  }
+
+  .admin-dashboard-shell.sidebar-collapsed .admin-sidebar__identity {
+    justify-content: flex-start;
+  }
+
+  .admin-sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    display: block;
+    border: 0;
+    background: rgb(0 0 0 / 55%);
+    z-index: 90;
+  }
+
+  .admin-mobile-menu {
+    display: grid;
+    place-items: center;
+  }
+
+  .admin-topbar {
+    min-height: 72px;
+    padding: 12px 16px;
+  }
+
+  .admin-account__details,
+  .admin-backend-status {
+    display: none;
+  }
+
+  .admin-main__content {
+    padding: 21px 16px 30px;
+  }
+
+  .admin-dashboard__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 440px) {
+  .admin-topbar {
+    gap: 8px;
+  }
+
+  .admin-topbar__left,
+  .admin-topbar__right {
+    gap: 8px;
+  }
+
+  .admin-topbar h1 {
+    font-size: 16px;
+  }
+
+  .admin-topbar__breadcrumb {
+    font-size: 9px;
+  }
+
+  .admin-logout-button {
+    padding: 8px 9px;
+    font-size: 10px;
+  }
+
+  .admin-account__avatar {
+    display: none;
+  }
+
+  .admin-dashboard__welcome {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .admin-dashboard__summary {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-settings__theme {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+/* Admin account navigation */
+.admin-sidebar__account {
+  margin-top: 25px;
+  padding-top: 8px;
+  border-top: 1px solid rgb(255 255 255 / 9%);
+}
+
+.admin-sidebar__logout {
+  color: #ff9298;
+}
+
+.admin-sidebar__logout:hover {
+  color: #ff777e;
+  background: rgb(255 119 126 / 10%);
+}
+
+.admin-sidebar__logout:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.admin-profile {
+  max-width: 850px;
+}
+
+.admin-profile__identity {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 25px 0;
+  padding: 22px;
+  border: 1px solid var(--exora-border);
+  border-radius: 14px;
+  background: var(--exora-bg-soft);
+}
+
+.admin-profile__avatar {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: var(--exora-teal-soft);
+  color: var(--exora-teal);
+  font-size: 27px;
+  font-weight: 800;
+}
+
+.admin-profile__identity h3 {
+  margin: 0 0 6px;
+  color: var(--exora-text);
+}
+
+.admin-profile__identity div span {
+  color: var(--exora-muted);
+  font-size: 12px;
+}
+
+.admin-profile__details {
+  display: grid;
+  gap: 12px;
+}
+
+.admin-profile__details > div {
+  display: grid;
+  gap: 7px;
+  padding: 16px;
+  border: 1px solid var(--exora-border);
+  border-radius: 11px;
+  background: var(--exora-surface);
+}
+
+.admin-profile__details span {
+  color: var(--exora-muted);
+  font-size: 11px;
+}
+
+.admin-profile__details strong {
+  color: var(--exora-text);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.admin-dashboard-shell[data-admin-theme="light"] .admin-sidebar__account {
+  border-top-color: #dce7ec;
+}
+
+.admin-dashboard-shell[data-admin-theme="light"] .admin-sidebar__logout {
+  color: #c83f4b;
+}
+
+.admin-dashboard-shell.sidebar-collapsed .admin-sidebar__account .admin-sidebar__link {
+  justify-content: center;
+  padding: 0;
+}
+/* ---------- Admin Teacher Management refinement ---------- */
+
+.admin-dashboard-shell .admin-dashboard__input {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-top: 22px;
+  padding: 12px 16px;
+  border: 1px solid var(--exora-border-strong);
+  border-radius: 12px;
+  outline: none;
+  background: var(--exora-bg-soft);
+  color: var(--exora-text);
+  font: inherit;
+  font-size: 14px;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.admin-dashboard-shell .admin-dashboard__input::placeholder {
+  color: var(--exora-muted);
+}
+
+.admin-dashboard-shell .admin-dashboard__input:focus {
+  border-color: var(--exora-teal);
+  box-shadow: 0 0 0 3px rgb(14 159 138 / 12%);
+}
+
+.admin-dashboard-shell .admin-teacher-management {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 0.85fr);
+  align-items: start;
+  gap: 22px;
+  margin-top: 24px;
+}
+
+.admin-dashboard-shell .admin-teacher-management__list,
+.admin-dashboard-shell .admin-teacher-management__details {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-width: 0;
+  padding: 21px;
+  border: 1px solid var(--exora-border);
+  border-radius: 16px;
+  background: var(--exora-bg-soft);
+}
+
+.admin-dashboard-shell .admin-teacher-management h3 {
+  margin: 0;
+  color: var(--exora-text);
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.admin-dashboard-shell .admin-teacher-management__list > button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  min-height: 70px;
+  padding: 14px 16px;
+  border: 1px solid var(--exora-border);
+  border-radius: 12px;
+  background: var(--exora-surface);
+  color: var(--exora-text);
+  text-align: left;
+  overflow-wrap: anywhere;
+  transition: border-color 160ms ease, background 160ms ease,
+    transform 160ms ease;
+}
+
+.admin-dashboard-shell .admin-teacher-management__list > button:hover {
+  transform: translateY(-1px);
+  border-color: var(--exora-teal);
+  background: var(--exora-teal-soft);
+}
+
+.admin-dashboard-shell .admin-teacher-management__list > button[aria-pressed="true"] {
+  border-color: var(--exora-teal);
+  background: var(--exora-teal-soft);
+  box-shadow: inset 3px 0 0 var(--exora-teal);
+}
+
+.admin-dashboard-shell .admin-teacher-management__list > button strong {
+  color: var(--exora-text);
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.admin-dashboard-shell .admin-teacher-management__list > button span {
+  color: var(--exora-muted);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.admin-dashboard-shell .admin-teacher-management__details {
+  gap: 17px;
+  min-height: 190px;
+}
+
+.admin-dashboard-shell .admin-teacher-management__details p {
+  margin: 0;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--exora-border);
+  color: var(--exora-text-soft);
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.admin-dashboard-shell .admin-teacher-management__details p:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.admin-dashboard-shell .admin-teacher-management__details strong {
+  color: var(--exora-text);
+  font-weight: 750;
+}
+
+/* Tablet and mobile */
+
+@media (max-width: 760px) {
+  .admin-dashboard-shell .admin-teacher-management {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-dashboard-shell .admin-teacher-management__list,
+  .admin-dashboard-shell .admin-teacher-management__details {
+    padding: 17px;
+  }
+}
+
+@media (max-width: 440px) {
+  .admin-dashboard-shell .admin-dashboard__input {
+    min-height: 45px;
+    font-size: 13px;
+  }
+
+  .admin-dashboard-shell .admin-teacher-management {
+    gap: 14px;
+    margin-top: 18px;
+  }
+
+  .admin-dashboard-shell .admin-teacher-management__list,
+  .admin-dashboard-shell .admin-teacher-management__details {
+    padding: 14px;
+    border-radius: 13px;
+  }
+
+  .admin-dashboard-shell .admin-teacher-management__list > button {
+    min-height: 64px;
+    padding: 12px;
+  }
+}
+.admin-settings--compact {
+  max-width: 460px;
+  padding: 16px 20px;
+}
+
+.admin-settings--compact .admin-settings__row {
+  padding: 0;
+}
+/* ---------- Admin sidebar: permanent light appearance ---------- */
+
+.admin-dashboard-shell .admin-sidebar {
+  background: #ffffff;
+  color: #172c3c;
+  border-right: 1px solid #dce7ec;
+  box-shadow: 4px 0 18px rgb(25 55 75 / 3%);
+}
+
+.admin-dashboard-shell .admin-sidebar__brand-name,
+.admin-dashboard-shell .admin-sidebar__identity-text strong {
+  color: #172c3c;
+}
+
+.admin-dashboard-shell .admin-sidebar__link {
+  color: #40596c;
+}
+
+.admin-dashboard-shell .admin-sidebar__link:hover {
+  color: #0B3B3C;
+  background: #edf7f7;
+}
+
+.admin-dashboard-shell .admin-sidebar__link.active {
+  color: #0B3B3C;
+  background: rgb(14 159 138 / 10%);
+}
+
+.admin-dashboard-shell .admin-sidebar__collapse {
+  color: #40596c;
+  border-color: #dce7ec;
+  background: #f8fbfd;
+}
+
+.admin-dashboard-shell .admin-sidebar__bottom,
+.admin-dashboard-shell .admin-sidebar__account {
+  border-top-color: #dce7ec;
+}
+
+.admin-dashboard-shell .admin-sidebar__logout {
+  color: #c83f4b;
+}
+
+.admin-dashboard-shell .admin-sidebar__logout:hover {
+  color: #b52f3b;
+  background: rgb(200 63 75 / 8%);
+}
+/* Admin topbar account text contrast */
+.admin-dashboard-shell .admin-account__details strong {
+  color: #172c3c;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-dashboard-shell .admin-account__details small {
+  color: #708696;
+  font-size: 10px;
+}
+/* ---------- Admin overview: compact layout ---------- */
+
+.admin-dashboard-shell .admin-main__content {
+  padding-top: 24px;
+  padding-bottom: 30px;
+}
+
+.admin-dashboard-shell .admin-section {
+  gap: 18px;
+}
+
+.admin-dashboard-shell .admin-dashboard__welcome {
+  min-height: 120px;
+  padding: 22px 25px;
+  margin-bottom: 0;
+  border-radius: 15px;
+}
+
+.admin-dashboard-shell .admin-dashboard__welcome h2 {
+  margin: 6px 0;
+  font-size: 26px;
+}
+
+.admin-dashboard-shell .admin-dashboard__summary {
+  gap: 12px;
+  margin-bottom: 0;
+}
+
+.admin-dashboard-shell .admin-summary-card {
+  min-height: 78px;
+  padding: 15px 16px;
+}
+
+.admin-dashboard-shell .admin-dashboard__grid {
+  gap: 16px;
+}
+
+.admin-dashboard-shell .admin-dashboard__card {
+  padding: 20px;
+}
+/* ---------- Compact legacy exams section ---------- */
+
+.admin-dashboard-shell .admin-dashboard__legacy {
+  margin-top: 14px;
+  padding: 16px 20px;
+  border-radius: 13px;
+}
+
+.admin-dashboard-shell .admin-dashboard__legacy .admin-dashboard__section-heading {
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-dashboard-shell .admin-dashboard__legacy h2 {
+  margin: 3px 0;
+  font-size: 16px;
+}
+
+.admin-dashboard-shell .admin-dashboard__legacy .admin-dashboard__description {
+  font-size: 12px;
+}
+
+.admin-dashboard-shell .admin-dashboard__legacy-toggle {
+  width: auto;
+  min-height: 34px;
+  padding: 7px 13px;
+  border: 1px solid var(--exora-border);
+  border-radius: 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+/* ---------- Teacher Management refinement ---------- */
+
+.admin-dashboard-shell .admin-teacher-management {
+  grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.admin-dashboard-shell .admin-teacher-management__list,
+.admin-dashboard-shell .admin-teacher-management__details {
+  padding: 19px;
+  border: 1px solid #dce7ec;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 5px 18px rgb(25 55 75 / 4%);
+}
+
+.admin-dashboard-shell .admin-teacher-management__list > button {
+  min-height: 62px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #f8fbfd;
+}
+
+.admin-dashboard-shell .admin-teacher-management__list > button:hover,
+.admin-dashboard-shell .admin-teacher-management__list > button[aria-pressed="true"] {
+  border-color: #0E9F8A;
+  background: #edf7f7;
+}
+
+.admin-dashboard-shell .admin-teacher-management__details {
+  gap: 15px;
+}
+
+.admin-dashboard-shell .admin-teacher-management__details h3 {
+  padding-bottom: 12px;
+  border-bottom: 1px solid #dce7ec;
+}
+
+.admin-dashboard-shell .admin-teacher-management__details p {
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+@media (max-width: 760px) {
+  .admin-dashboard-shell .admin-teacher-management {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* ---------- Admin Settings page ---------- */
+
+.admin-dashboard-shell .admin-settings-page {
+  max-width: 760px;
+  display: grid;
+  gap: 18px;
+}
+
+.admin-settings-page__section {
+  display: grid;
+  gap: 16px;
+  padding: 18px;
+  border: 1px solid #dce7ec;
+  border-radius: 13px;
+  background: #ffffff;
+}
+
+.admin-settings-page__heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.admin-settings-page__icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #edf7f7;
+  color: #0B3B3C;
+  font-size: 19px;
+}
+
+.admin-settings-page__heading h3,
+.admin-settings-page__logout h3 {
+  margin: 0;
+  color: #172c3c;
+  font-size: 14px;
+}
+
+.admin-settings-page__heading p,
+.admin-settings-page__logout p {
+  margin: 5px 0 0;
+  color: #708696;
+  font-size: 12px;
+}
+
+.admin-settings-page__status {
+  width: fit-content;
+  padding: 7px 11px;
+  border-radius: 8px;
+  background: #edf7f7;
+  color: #0B3B3C;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.admin-settings-page__logout {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.admin-settings-page__logout-button {
+  padding: 9px 15px;
+  border: 1px solid #f0cdd0;
+  border-radius: 8px;
+  background: #fff5f5;
+  color: #c83f4b;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-settings-page__logout-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+/* ---------- Exora Teacher Dashboard Phase 3 ---------- */
+
+.teacher-dashboard {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  row-gap: 20px;
+}
+
+.teacher-dashboard__intro {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding: 30px 32px;
+  border: 1px solid var(--exora-border);
+  border-left: 4px solid var(--exora-teal);
+  border-radius: 16px;
+  background:
+    radial-gradient(
+      ellipse at 95% 10%,
+      rgb(14 159 138 / 10%),
+      transparent 42%
+    ),
+    var(--exora-surface);
+  box-shadow: var(--exora-shadow);
+}
+
+.teacher-dashboard__eyebrow {
+  margin: 0 0 9px;
+  color: var(--exora-teal-dark);
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 0.14em;
+}
+
+.teacher-dashboard__intro h1 {
+  margin: 0;
+  color: var(--exora-text);
+  font-size: clamp(23px, 3vw, 31px);
+  font-weight: 850;
+  letter-spacing: -1px;
+  line-height: 1.2;
+}
+
+.teacher-dashboard__description {
+  max-width: 680px;
+  margin: 10px 0 0;
+  color: var(--exora-muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.teacher-dashboard > .panel {
+  height: 100%;
+}
+
+@media (max-width: 780px) {
+  .teacher-dashboard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .teacher-dashboard__intro {
+    padding: 23px 21px;
+  }
+}
+
+/* ---------- Teacher Dashboard: Panel refinement ---------- */
+
+.teacher-dashboard > .panel {
+  padding: 25px;
+  border: 1px solid var(--exora-border);
+  border-radius: 16px;
+  background: var(--exora-surface);
+  box-shadow: var(--exora-shadow);
+  min-width: 0;
+}
+
+.teacher-dashboard > .panel h2 {
+  margin-bottom: 8px;
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+}
+
+.teacher-dashboard .panel-subtitle {
+  margin-top: 6px;
+  font-size: 12px;
+  line-height: 1.65;
+}
+
+.teacher-dashboard .panel-header {
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.teacher-dashboard .exam-form {
+  gap: 15px;
+}
+
+.teacher-dashboard .exam-list,
+.teacher-dashboard .question-list {
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.teacher-dashboard .exam-card,
+.teacher-dashboard .question-card {
+  padding: 17px;
+  border: 1px solid var(--exora-border);
+  border-radius: 12px;
+  background: var(--exora-bg-soft);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.teacher-dashboard .exam-card:hover,
+.teacher-dashboard .question-card:hover {
+  border-color: var(--exora-teal);
+  box-shadow: 0 4px 14px rgb(14 159 138 / 7%);
+}
+
+.teacher-dashboard .empty-state {
+  padding: 19px;
+  border-radius: 12px;
+  line-height: 1.7;
+}
+
+.teacher-dashboard .subsection-heading {
+  margin-top: 20px;
+  font-size: 14px;
+}
+
+@media (max-width: 780px) {
+  .teacher-dashboard > .panel {
+    padding: 21px;
+  }
+}
+
+@media (max-width: 480px) {
+  .teacher-dashboard > .panel {
+    padding: 17px;
+  }
+
+  .teacher-dashboard .exam-card,
+  .teacher-dashboard .question-card {
+    padding: 14px;
+  }
+}
+
+/* ---------- Teacher Dashboard: Exam and Question Details ---------- */
+
+.teacher-dashboard .status-badge {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.035em;
+}
+
+.teacher-dashboard .status-badge--published {
+  border-color: rgb(14 159 138 / 25%);
+  background: rgb(14 159 138 / 10%);
+  color: #087f70;
+}
+
+.teacher-dashboard .status-badge--draft {
+  border-color: rgb(180 140 55 / 25%);
+  background: rgb(180 140 55 / 10%);
+  color: #94701e;
+}
+
+.teacher-dashboard .status-badge--archived {
+  background: #eef1f4;
+  color: #687582;
+}
+
+.teacher-dashboard .type-badge,
+.teacher-dashboard .order-badge,
+.teacher-dashboard .points-badge {
+  padding: 5px 9px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.teacher-dashboard .order-badge {
+  background: var(--exora-teal);
+  border-color: var(--exora-teal);
+  color: white;
+}
+
+.teacher-dashboard .correct-pill {
+  padding: 4px 9px;
+  background: rgb(14 159 138 / 10%);
+  border-color: rgb(14 159 138 / 25%);
+  color: #087f70;
+}
+
+.teacher-dashboard .question-prompt {
+  margin-top: 14px;
+  color: var(--exora-text);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.65;
+}
+
+.teacher-dashboard .choice-item {
+  border-radius: 9px;
+}
+
+.teacher-dashboard .descriptive-block {
+  border-radius: 10px;
+  padding: 13px;
+}
+
+.teacher-dashboard .exam-meta {
+  gap: 10px 18px;
+  margin-top: 15px;
+}
+
+.teacher-dashboard .form-actions {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.teacher-dashboard .primary-button,
+.teacher-dashboard .secondary-button {
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.teacher-dashboard .primary-button:hover,
+.teacher-dashboard .secondary-button:hover {
+  transform: translateY(-1px);
+}
+
+.teacher-dashboard button:focus-visible {
+  outline: 3px solid rgb(14 159 138 / 35%);
+  outline-offset: 3px;
+}
+
+/* ---------- Teacher Dashboard: Exam and Question Details ---------- */
+
+.teacher-dashboard .status-badge {
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.035em;
+}
+
+.teacher-dashboard .status-badge--published {
+  border-color: rgb(14 159 138 / 25%);
+  background: rgb(14 159 138 / 10%);
+  color: #087f70;
+}
+
+.teacher-dashboard .status-badge--draft {
+  border-color: rgb(180 140 55 / 25%);
+  background: rgb(180 140 55 / 10%);
+  color: #94701e;
+}
+
+.teacher-dashboard .status-badge--archived {
+  background: #eef1f4;
+  color: #687582;
+}
+
+.teacher-dashboard .type-badge,
+.teacher-dashboard .order-badge,
+.teacher-dashboard .points-badge {
+  padding: 5px 9px;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.teacher-dashboard .order-badge {
+  background: var(--exora-teal);
+  border-color: var(--exora-teal);
+  color: white;
+}
+
+.teacher-dashboard .correct-pill {
+  padding: 4px 9px;
+  background: rgb(14 159 138 / 10%);
+  border-color: rgb(14 159 138 / 25%);
+  color: #087f70;
+}
+
+.teacher-dashboard .question-prompt {
+  margin-top: 14px;
+  color: var(--exora-text);
+  font-size: 13px;
+  font-weight: 650;
+  line-height: 1.65;
+}
+
+.teacher-dashboard .choice-item {
+  border-radius: 9px;
+}
+
+.teacher-dashboard .descriptive-block {
+  border-radius: 10px;
+  padding: 13px;
+}
+
+.teacher-dashboard .exam-meta {
+  gap: 10px 18px;
+  margin-top: 15px;
+}
+
+.teacher-dashboard .form-actions {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.teacher-dashboard .primary-button,
+.teacher-dashboard .secondary-button {
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.teacher-dashboard .primary-button:hover,
+.teacher-dashboard .secondary-button:hover {
+  transform: translateY(-1px);
+}
+
+.teacher-dashboard button:focus-visible {
+  outline: 3px solid rgb(14 159 138 / 35%);
+  outline-offset: 3px;
+}
+
+/* ---------- Teacher Dashboard: Mobile safeguards ---------- */
+
+.teacher-dashboard,
+.teacher-dashboard > .panel {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.teacher-dashboard .exam-card,
+.teacher-dashboard .question-card {
+  overflow-wrap: anywhere;
+}
+
+.teacher-dashboard .exam-card-header,
+.teacher-dashboard .question-card-header {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.teacher-dashboard .exam-card-title-group,
+.teacher-dashboard .question-badges {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.teacher-dashboard .exam-form,
+.teacher-dashboard .field,
+.teacher-dashboard .field-row {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.teacher-dashboard .form-actions button {
+  max-width: 100%;
+}
+
+@media (max-width: 520px) {
+  .teacher-dashboard.exam-layout {
+    width: calc(100% - 24px);
+    margin-top: 16px;
+    gap: 14px;
+  }
+
+  .teacher-dashboard__intro {
+    padding: 20px 17px;
+  }
+
+  .teacher-dashboard__intro h1 {
+    font-size: 23px;
+  }
+
+  .teacher-dashboard .panel-header {
+    align-items: flex-start;
+  }
+
+  .teacher-dashboard .exam-meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .teacher-dashboard .form-actions button {
+    flex: 1 1 100%;
+  }
+}
+
+/* ---------- Teacher Dashboard: Welcome Section ---------- */
+
+.teacher-dashboard__welcome {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 170px;
+  padding: 30px 34px;
+  border: 1px solid var(--exora-border);
+  border-radius: var(--exora-radius);
+  background: linear-gradient(
+    115deg,
+    #eaf2f6 0%,
+    #f8fbfd 100%
+  );
+  box-shadow: var(--exora-shadow);
+}
+
+.teacher-dashboard__welcome h1 {
+  margin: 8px 0 10px;
+  color: var(--exora-text);
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.2;
+  font-weight: 750;
+}
+
+.teacher-dashboard__welcome .teacher-dashboard__eyebrow {
+  margin: 0;
+  color: var(--exora-teal);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.teacher-dashboard__welcome .teacher-dashboard__description {
+  max-width: 650px;
+  margin: 0;
+  color: var(--exora-text-soft);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+@media (max-width: 600px) {
+  .teacher-dashboard__welcome {
+    min-height: auto;
+    padding: 22px 20px;
+  }
+}
+
+.student-dashboard__welcome {
+  position: relative;
+  overflow: hidden;
+  border-radius: 18px;
+  background:
+    radial-gradient(
+      ellipse at 95% 0%,
+      rgb(14 159 138 / 15%),
+      transparent 45%
+    ),
+    linear-gradient(135deg, #ffffff 0%, #f5faf9 100%);
+}
+
+.student-dashboard__avatar {
+  border-radius: 14px;
+  background: linear-gradient(135deg, #0e9f8a, #0b7068);
+  color: #ffffff;
+  box-shadow: 0 5px 14px rgb(14 159 138 / 20%);
+}
+
+.student-dashboard__stat {
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    border-color 180ms ease;
+}
+
+.student-dashboard__stat:hover {
+  transform: translateY(-2px);
+  border-color: rgb(14 159 138 / 35%);
+  box-shadow: 0 9px 24px rgb(20 50 55 / 8%);
+}
+
+.student-dashboard__card,
+.student-dashboard__attempt {
+  border-radius: 17px;
+  box-shadow: 0 5px 18px rgb(20 50 55 / 5%);
+}
+
+.student-dashboard__section-heading h2,
+.student-dashboard__attempt-header h2 {
+  font-weight: 750;
+}
+
+.student-dashboard__classroom-list li,
+.student-dashboard__exam {
+  transition:
+    border-color 180ms ease,
+    background 180ms ease;
+}
+
+.student-dashboard__classroom-list li:hover,
+.student-dashboard__exam:hover {
+  border-color: rgb(14 159 138 / 35%);
+  background: #f2faf8;
+}
+
+.student-dashboard__exam {
+  padding: 16px;
+  border-radius: 13px;
+}
+
+.student-dashboard__exam h3 {
+  font-size: 14px;
+  font-weight: 750;
+  line-height: 1.45;
+}
+
+.student-dashboard__exam-status {
+  letter-spacing: 0.03em;
+}
+
+.student-dashboard__primary-button {
+  border-radius: 10px;
+  font-weight: 750;
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.student-dashboard__primary-button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 5px 13px rgb(14 159 138 / 18%);
+}
+
+.student-dashboard__primary-button:focus-visible,
+.student-dashboard__secondary-button:focus-visible {
+  outline: 3px solid rgb(14 159 138 / 35%);
+  outline-offset: 3px;
+}
+
+.student-dashboard__results > .panel {
+  border-radius: 17px;
+}
+
+.student-dashboard__result {
+  border-radius: 15px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .student-dashboard__stat,
+  .student-dashboard__classroom-list li,
+  .student-dashboard__exam,
+  .student-dashboard__primary-button {
+    transition: none;
+  }
+
+  .student-dashboard__stat:hover,
+  .student-dashboard__primary-button:hover {
+    transform: none;
+  }
+}
+/* =========================================
+   EXORA — ACTIVE EXAM EXPERIENCE
+   ========================================= */
+
+.student-dashboard__attempt {
+  padding: 25px;
+  border-radius: 18px;
+}
+
+.student-dashboard__attempt-header {
+  align-items: center;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--exora-border);
+}
+
+.student-dashboard__attempt-header h2 {
+  font-size: clamp(21px, 3vw, 27px);
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.student-dashboard__timer {
+  min-width: 125px;
+  padding: 13px 17px;
+  border: 1px solid rgb(14 159 138 / 25%);
+  border-radius: 14px;
+  background: #eaf7f4;
+  color: #087568;
+  text-align: center;
+  box-shadow: 0 4px 12px rgb(14 159 138 / 7%);
+}
+
+.student-dashboard__timer span {
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.student-dashboard__timer strong {
+  font-size: 25px;
+  font-weight: 850;
+}
+
+.student-dashboard__question-list {
+  gap: 16px;
+}
+
+.student-dashboard__question {
+  padding: 21px;
+  border-radius: 15px;
+  background: #ffffff;
+  box-shadow: 0 3px 13px rgb(20 50 55 / 4%);
+}
+
+.student-dashboard__question-heading {
+  align-items: center;
+  margin-bottom: 5px;
+}
+
+.student-dashboard__question-heading span:first-child {
+  padding: 5px 9px;
+  border-radius: 7px;
+  background: var(--exora-teal-soft);
+}
+
+.student-dashboard__question h3 {
+  font-size: 15px;
+  line-height: 1.7;
+  font-weight: 650;
+}
+
+.student-dashboard__choices {
+  gap: 10px;
+}
+
+.student-dashboard__choices label {
+  padding: 13px 14px;
+  border-radius: 11px;
+  font-size: 13px;
+  transition:
+    border-color 160ms ease,
+    background 160ms ease;
+}
+
+.student-dashboard__choices label:hover {
+  border-color: rgb(14 159 138 / 45%);
+  background: #f2faf8;
+}
+
+.student-dashboard__choices label:has(input:checked) {
+  border-color: var(--exora-teal);
+  background: #eaf7f4;
+  color: #075d54;
+  box-shadow: inset 3px 0 0 var(--exora-teal);
+}
+
+.student-dashboard__choices input {
+  width: 16px;
+  height: 16px;
+}
+
+.student-dashboard__question textarea {
+  min-height: 145px;
+  padding: 14px;
+  border-radius: 11px;
+  background: #fbfdfd;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.student-dashboard__submit-row {
+  position: sticky;
+  bottom: 12px;
+  z-index: 2;
+  padding: 14px 16px;
+  border: 1px solid var(--exora-border);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 96%);
+  box-shadow: 0 5px 20px rgb(20 50 55 / 9%);
+  backdrop-filter: blur(10px);
+}
+
+.student-dashboard__submit-row p {
+  font-size: 13px;
+}
+
+.student-dashboard__submit-row p strong {
+  color: var(--exora-text);
+  font-size: 15px;
+}
+
+@media (max-width: 650px) {
+  .student-dashboard__attempt {
+    padding: 16px;
+  }
+
+  .student-dashboard__attempt-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .student-dashboard__timer {
+    width: 100%;
+  }
+
+  .student-dashboard__question {
+    padding: 15px;
+  }
+
+  .student-dashboard__submit-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .student-dashboard__submit-row button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .student-dashboard__choices label {
+    transition: none;
+  }
+}
+/* EXORA — MOBILE LAYOUT SAFEGUARDS */
+
+.student-dashboard__content,
+.student-dashboard__welcome,
+.student-dashboard__card,
+.student-dashboard__attempt,
+.student-dashboard__question,
+.student-dashboard__exam {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.student-dashboard__welcome h1,
+.student-dashboard__section-heading h2,
+.student-dashboard__attempt-header h2,
+.student-dashboard__question h3 {
+  overflow-wrap: anywhere;
+}
+
+.student-dashboard__exam-heading,
+.student-dashboard__exam-footer,
+.student-dashboard__question-heading {
+  min-width: 0;
+}
+
+.student-dashboard__choices label {
+  overflow-wrap: anywhere;
+}
+
+.student-dashboard__question textarea {
+  max-width: 100%;
+}
+
+@media (max-width: 380px) {
+  .student-dashboard__content {
+    width: calc(100% - 16px);
+  }
+
+  .student-dashboard__welcome,
+  .student-dashboard__card,
+  .student-dashboard__attempt {
+    padding: 13px;
+  }
+
+  .student-dashboard__timer strong {
+    font-size: 22px;
+  }
+
+  .student-dashboard__question-heading {
+    flex-wrap: wrap;
+  }
+}
+
+/* =========================================
+   EXORA — PREMIUM STUDENT REGISTRATION
+   ========================================= */
+
+.student-register-page {
+  background:
+    radial-gradient(
+      ellipse at 10% 10%,
+      rgb(14 159 138 / 10%),
+      transparent 38%
+    ),
+    linear-gradient(135deg, #f3f8fa 0%, #eaf5f3 100%);
+}
+
+.student-register-layout {
+  overflow: hidden;
+  border: 1px solid rgb(11 36 59 / 8%);
+  border-radius: 24px;
+  background: #ffffff;
+  box-shadow: 0 22px 65px rgb(11 36 59 / 12%);
+}
+
+/* Left introduction panel */
+.student-register-intro {
+  position: relative;
+  overflow: hidden;
+  color: #ffffff;
+  background:
+    radial-gradient(
+      circle at 90% 15%,
+      rgb(34 211 180 / 25%),
+      transparent 35%
+    ),
+    linear-gradient(145deg, #0b243b 0%, #0b3b4a 55%, #087f73 100%);
+}
+
+.student-register-brand__mark {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border: 1px solid rgb(255 255 255 / 25%);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 13%);
+  color: #ffffff;
+  font-size: 23px;
+  font-weight: 850;
+}
+
+.student-register-intro .student-register-eyebrow {
+  color: #80e3d1;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+
+.student-register-intro__message h1 {
+  color: #ffffff;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+}
+
+.student-register-intro__message > p {
+  color: rgb(255 255 255 / 82%);
+}
+
+.student-register-benefits li {
+  align-items: center;
+  color: #f2fffc;
+  font-weight: 550;
+}
+
+.student-register-benefits li span {
+  display: grid;
+  flex: 0 0 23px;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: rgb(128 227 209 / 18%);
+  color: #80e3d1;
+  font-weight: 850;
+}
+
+.student-register-intro__footer {
+  color: rgb(255 255 255 / 65%);
+}
+
+/* Right registration card */
+.student-register-card {
+  background: #ffffff;
+}
+
+.student-register-card__heading .student-register-eyebrow {
+  color: #0e9f8a;
+  font-size: 11px;
+  font-weight: 850;
+  letter-spacing: 0.13em;
+}
+
+.student-register-card__heading h2 {
+  color: #0b243b;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+.student-register-card__heading > p:last-child {
+  color: #718096;
+}
+
+/* Form fields */
+.student-register-form .field label {
+  color: #24384a;
+  font-weight: 700;
+}
+
+.student-register-form .field label span {
+  color: #0e9f8a;
+}
+
+.student-register-form input {
+  border: 1px solid #dce6e9;
+  border-radius: 10px;
+  background: #fbfdfd;
+  color: #0b243b;
+  transition:
+    border-color 160ms ease,
+    box-shadow 160ms ease,
+    background 160ms ease;
+}
+
+.student-register-form input::placeholder {
+  color: #9aa8b3;
+}
+
+.student-register-form input:focus {
+  border-color: #0e9f8a;
+  outline: none;
+  background: #ffffff;
+  box-shadow: 0 0 0 4px rgb(14 159 138 / 12%);
+}
+
+.student-register-password__toggle {
+  border-radius: 8px;
+  color: #0b8174;
+  font-weight: 750;
+}
+
+.student-register-password__toggle:hover:not(:disabled) {
+  background: #eaf7f4;
+  color: #075d54;
+}
+
+.student-register-form .field-hint {
+  color: #82919c;
+}
+
+/* Main submit button */
+.student-register-submit {
+  border: 0;
+  border-radius: 11px;
+  background: linear-gradient(110deg, #0e9f8a, #087f73);
+  color: #ffffff;
+  font-weight: 800;
+  box-shadow: 0 7px 17px rgb(14 159 138 / 20%);
+  transition:
+    transform 160ms ease,
+    box-shadow 160ms ease,
+    filter 160ms ease;
+}
+
+.student-register-submit:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.04);
+  box-shadow: 0 10px 22px rgb(14 159 138 / 27%);
+}
+
+.student-register-submit:focus-visible,
+.student-register-password__toggle:focus-visible {
+  outline: 3px solid rgb(14 159 138 / 35%);
+  outline-offset: 3px;
+}
+
+/* Sign-in link and feedback */
+.student-register-signin {
+  color: #718096;
+}
+
+.student-register-signin a {
+  color: #087f73;
+  font-weight: 800;
+  text-decoration: none;
+}
+
+.student-register-signin a:hover {
+  color: #0b3b3c;
+  text-decoration: underline;
+}
+
+.student-register-message {
+  padding: 12px 14px;
+  border-radius: 10px;
+  line-height: 1.5;
+}
+
+/* Small screen polish */
+@media (max-width: 760px) {
+  .student-register-intro {
+    background:
+      radial-gradient(
+        circle at 95% 10%,
+        rgb(34 211 180 / 22%),
+        transparent 40%
+      ),
+      linear-gradient(135deg, #0b243b, #087f73);
+  }
+}
+
+@media (max-width: 520px) {
+  .student-register-layout {
+    border-radius: 17px;
+    box-shadow: 0 12px 35px rgb(11 36 59 / 10%);
+  }
+
+  .student-register-submit {
+    min-height: 51px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .student-register-form input,
+  .student-register-submit {
+    transition: none;
+  }
+
+  .student-register-submit:hover {
+    transform: none;
+  }
+}
+/* =========================================
+   EXORA — ADMIN DASHBOARD FINAL REFINEMENT
+   ========================================= */
+
+/* Main dashboard background */
+.admin-dashboard-shell {
+  background: #f3f7fa;
+}
+
+.admin-dashboard-shell .admin-main {
+  background: #f3f7fa;
+}
+
+/* Premium navy sidebar */
+.admin-dashboard-shell .admin-sidebar {
+  background:
+    radial-gradient(
+      circle at 15% 0%,
+      rgb(14 159 138 / 18%),
+      transparent 35%
+    ),
+    linear-gradient(180deg, #0b243b 0%, #102f43 100%);
+  border-right: 1px solid #183c50;
+  box-shadow: 5px 0 22px rgb(11 36 59 / 9%);
+}
+
+.admin-dashboard-shell .admin-sidebar__brand-name,
+.admin-dashboard-shell .admin-sidebar__identity-text strong {
+  color: #ffffff;
+}
+
+.admin-dashboard-shell .admin-sidebar__link {
+  color: #c0d0dc;
+  border-radius: 10px;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.admin-dashboard-shell .admin-sidebar__link:hover {
+  color: #ffffff;
+  background: rgb(255 255 255 / 8%);
+}
+
+.admin-dashboard-shell .admin-sidebar__link.active {
+  color: #ffffff;
+  background: rgb(14 159 138 / 22%);
+  box-shadow: inset 3px 0 0 #22c5a8;
+}
+
+.admin-dashboard-shell .admin-sidebar__collapse {
+  color: #d3e1e9;
+  border-color: rgb(255 255 255 / 15%);
+  background: rgb(255 255 255 / 7%);
+}
+
+.admin-dashboard-shell .admin-sidebar__bottom,
+.admin-dashboard-shell .admin-sidebar__account {
+  border-top-color: rgb(255 255 255 / 13%);
+}
+
+.admin-dashboard-shell .admin-sidebar__logout {
+  color: #ff9da5;
+}
+
+.admin-dashboard-shell .admin-sidebar__logout:hover {
+  color: #ffffff;
+  background: rgb(220 70 85 / 18%);
+}
+
+/* Dashboard welcome section */
+.admin-dashboard-shell .admin-dashboard__welcome {
+  border: 1px solid #dce9eb;
+  background:
+    radial-gradient(
+      ellipse at 95% 0%,
+      rgb(14 159 138 / 13%),
+      transparent 42%
+    ),
+    linear-gradient(135deg, #ffffff, #f4faf9);
+  box-shadow: 0 7px 22px rgb(25 55 75 / 5%);
+}
+
+.admin-dashboard-shell .admin-dashboard__welcome h2 {
+  color: #0b243b;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+
+/* Summary cards */
+.admin-dashboard-shell .admin-summary-card {
+  border: 1px solid #e0e9ed;
+  border-radius: 13px;
+  background: #ffffff;
+  box-shadow: 0 4px 15px rgb(25 55 75 / 4%);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.admin-dashboard-shell .admin-summary-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 9px 22px rgb(25 55 75 / 8%);
+}
+
+/* Main content cards */
+.admin-dashboard-shell .admin-dashboard__card,
+.admin-dashboard-shell .admin-dashboard__legacy {
+  border: 1px solid #e0e9ed;
+  background: #ffffff;
+  box-shadow: 0 5px 20px rgb(25 55 75 / 5%);
+}
+
+.admin-dashboard-shell .admin-dashboard__eyebrow {
+  color: #0e9f8a;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.admin-dashboard-shell .admin-dashboard__section-heading h2,
+.admin-dashboard-shell .admin-dashboard__card h2 {
+  color: #0b243b;
+}
+
+/* Form fields */
+.admin-dashboard-shell .field input,
+.admin-dashboard-shell .field select,
+.admin-dashboard-shell .field textarea,
+.admin-dashboard-shell .admin-dashboard__input {
+  border-color: #dce6e9;
+  border-radius: 10px;
+  background: #fbfdfd;
+}
+
+.admin-dashboard-shell .field input:focus,
+.admin-dashboard-shell .field select:focus,
+.admin-dashboard-shell .field textarea:focus,
+.admin-dashboard-shell .admin-dashboard__input:focus {
+  border-color: #0e9f8a;
+  outline: none;
+  box-shadow: 0 0 0 4px rgb(14 159 138 / 11%);
+}
+
+/* Teacher list and detail panels */
+.admin-dashboard-shell .admin-teacher-management__list,
+.admin-dashboard-shell .admin-teacher-management__details {
+  border-color: #e0e9ed;
+  box-shadow: 0 5px 18px rgb(25 55 75 / 4%);
+}
+
+/* Profile and settings */
+.admin-dashboard-shell .admin-profile__identity {
+  padding: 15px;
+  border-radius: 12px;
+  background: #f3faf8;
+}
+
+.admin-dashboard-shell .admin-profile__avatar {
+  background: linear-gradient(135deg, #0e9f8a, #0b3b3c);
+  color: #ffffff;
+}
+
+.admin-dashboard-shell .admin-profile__details > div {
+  border-bottom: 1px solid #e8eef1;
+}
+
+.admin-dashboard-shell .admin-settings-page__section {
+  border-color: #e0e9ed;
+  box-shadow: 0 4px 15px rgb(25 55 75 / 3%);
+}
+
+/* Mobile safeguards */
+@media (max-width: 650px) {
+  .admin-dashboard-shell .admin-main__content {
+    padding: 16px 12px 24px;
+  }
+
+  .admin-dashboard-shell .admin-dashboard__welcome {
+    padding: 18px;
+  }
+
+  .admin-dashboard-shell .admin-dashboard__welcome h2 {
+    font-size: 22px;
+  }
+
+  .admin-dashboard-shell .admin-dashboard__card {
+    padding: 16px;
+  }
+
+  .admin-dashboard-shell .admin-settings-page__logout {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .admin-dashboard-shell .admin-settings-page__logout-button {
+    width: 100%;
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-dashboard-shell .admin-summary-card,
+  .admin-dashboard-shell .admin-sidebar__link {
+    transition: none;
+  }
+
+  .admin-dashboard-shell .admin-summary-card:hover {
+    transform: none;
+  }
 }

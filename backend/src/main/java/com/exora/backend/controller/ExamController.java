@@ -7,6 +7,7 @@ import java.util.UUID;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -77,6 +78,28 @@ public class ExamController {
     @GetMapping
     public ResponseEntity<List<ExamResponse>> getAllExams(
             Authentication authentication) {
+
+        if (authentication == null || !authentication.isAuthenticated()) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Please sign in to view exams."
+            );
+        }
+
+        Object principal = authentication.getPrincipal();
+
+        // Development HTTP Basic accounts have no database user ID.
+        // They may authenticate, but cannot view another teacher's exams.
+        if (!(principal instanceof AuthService.AuthenticatedUser)
+                && principal instanceof UserDetails userDetails) {
+            boolean isDevelopmentTeacher = userDetails.getAuthorities().stream()
+                    .anyMatch(authority ->
+                            "ROLE_TEACHER".equals(authority.getAuthority()));
+
+            if (isDevelopmentTeacher) {
+                return ResponseEntity.ok(List.of());
+            }
+        }
 
         AuthService.AuthenticatedUser user = getCurrentUser(authentication);
 

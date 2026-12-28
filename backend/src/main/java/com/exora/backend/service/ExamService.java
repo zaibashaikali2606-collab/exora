@@ -89,7 +89,10 @@ public class ExamService {
 
     public List<Exam> getAllExams() {
         return examRepository.findAll();
-    }
+   }
+    public List<Exam> getAllExamsForAdmin() {
+    return examRepository.findAllByOrderByCreatedAtDesc();
+}
 
     public List<Exam> getUnassignedExams() {
         return examRepository.findByTeacherIsNullOrderByCreatedAtDesc();
