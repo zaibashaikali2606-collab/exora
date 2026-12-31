@@ -22,9 +22,8 @@ import org.springframework.web.server.ResponseStatusException;
 import com.exora.backend.entity.Exam;
 import com.exora.backend.entity.ExamAttempt;
 import com.exora.backend.entity.Question;
-import com.exora.backend.entity.ExamAttemptEvent;
-import com.exora.backend.repository.ExamAttemptEventRepository;
 import com.exora.backend.entity.StudentAnswer;
+import com.exora.backend.repository.ExamAttemptEventRepository;
 import com.exora.backend.repository.ExamAttemptRepository;
 import com.exora.backend.repository.ExamRepository;
 import com.exora.backend.repository.QuestionRepository;
@@ -463,9 +462,30 @@ public List<MonitoringEventResponse> getMonitoringEvents(
                 ));
     }
 
-   private AttemptSummaryResponse toAttemptSummary(
+    
+private AttemptSummaryResponse toAttemptSummary(
         ExamAttempt attempt,
         Exam exam) {
+
+    long eventCount =
+            eventRepository.countByAttempt_Id(attempt.getId());
+
+    String anomalyLevel;
+    String anomalyReason;
+
+    if (eventCount == 0) {
+        anomalyLevel = "NORMAL";
+        anomalyReason = "No monitoring events recorded.";
+    } else if (eventCount < 5) {
+        anomalyLevel = "REVIEW";
+        anomalyReason = eventCount
+                + " monitoring event(s) recorded. Teacher review recommended.";
+    } else {
+        anomalyLevel = "HIGH";
+        anomalyReason = eventCount
+                + " monitoring events recorded. Repeated unusual activity detected.";
+    }
+
     return new AttemptSummaryResponse(
             attempt.getId(),
             exam.getId(),
@@ -481,9 +501,12 @@ public List<MonitoringEventResponse> getMonitoringEvents(
             attempt.getTotalMarks(),
             attempt.isResultsFinalized(),
             attempt.getResultsFinalizedAt(),
-            eventRepository.countByAttempt_Id(attempt.getId())
+            eventCount,
+            anomalyLevel,
+            anomalyReason
     );
 }
+
     private QuestionAnswerResponse toQuestionAnswer(
             Question question,
             StudentAnswer answer) {
@@ -522,7 +545,8 @@ public List<MonitoringEventResponse> getMonitoringEvents(
             String feedback) {
     }
 
-   public record AttemptSummaryResponse(
+  
+public record AttemptSummaryResponse(
         UUID attemptId,
         UUID examId,
         String examTitle,
@@ -537,9 +561,12 @@ public List<MonitoringEventResponse> getMonitoringEvents(
         Integer totalMarks,
         boolean resultsFinalized,
         Instant resultsFinalizedAt,
-        long monitoringEventCount
+        long monitoringEventCount,
+        String anomalyLevel,
+        String anomalyReason
 ) {
 }
+
 public record MonitoringEventResponse(
         UUID eventId,
         String eventType,
