@@ -544,10 +544,10 @@ export async function fetchStudentClassroomExams(
 }
 export async function fetchStudentExamQuestions(
   apiBaseUrl: string,
-  examId: string,
+  attemptId: string,
 ): Promise<StudentQuestion[]> {
   const response = await fetch(
-    `${apiBaseUrl}/api/student/exams/${examId}/questions`,
+    `${apiBaseUrl}/api/student/attempts/${attemptId}/questions`,
     {
       credentials: 'include',
     },

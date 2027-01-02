@@ -130,6 +130,22 @@ public class ExamAttemptController {
                 );
     }
 
+    @GetMapping("/attempts/{attemptId}/questions")
+    public List<StudentExamController.StudentQuestionResponse>
+            getAttemptQuestions(
+                    @PathVariable UUID attemptId,
+                    Authentication authentication) {
+
+        return attemptService
+                .getQuestionsForAttempt(
+                        attemptId,
+                        getStudentId(authentication)
+                )
+                .stream()
+                .map(StudentExamController.StudentQuestionResponse::from)
+                .toList();
+    }
+
     @PostMapping("/attempts/{attemptId}/answers")
     public AnswerResponse saveAnswer(
             @PathVariable UUID attemptId,

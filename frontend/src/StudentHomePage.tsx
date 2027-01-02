@@ -328,7 +328,7 @@ lastMonitoringEventAt.current = 0
       })
 
       setAttempt(currentAttempt)
-      const examQuestions = await fetchStudentExamQuestions(apiBaseUrl, exam.id)
+      const examQuestions = await fetchStudentExamQuestions(apiBaseUrl, currentAttempt.attemptId)
       setQuestions(examQuestions)
 
       if (currentAttempt.status !== 'IN_PROGRESS') {
