@@ -74,16 +74,10 @@ function AdminLegacyExamPanel() {
       }
     }
 
-   void Promise.resolve().then(() => {
-  if (!active) return
-
-  if (!apiBaseUrl) {
-    setError('API base URL is not configured.')
-    setLoading(false)
-  } else {
-    void load()
-  }
-})
+    void Promise.resolve().then(() => {
+      if (!active) return
+      void load()
+    })
 
     return () => {
       active = false
@@ -97,7 +91,7 @@ function AdminLegacyExamPanel() {
     event.preventDefault()
 
     const teacherId = teacherByExam[exam.id]
-    if (!teacherId || !apiBaseUrl) {
+    if (!teacherId) {
       setError('Select a teacher first.')
       return
     }

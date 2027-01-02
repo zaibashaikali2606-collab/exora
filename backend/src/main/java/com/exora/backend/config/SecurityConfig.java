@@ -102,6 +102,18 @@ public class SecurityConfig {
             )
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+                .requestMatchers(
+                    "/",
+                    "/index.html",
+                    "/favicon.svg",
+                    "/icons.svg",
+                    "/assets/**",
+                    "/login",
+                    "/register",
+                    "/student",
+                    "/teacher",
+                    "/admin"
+                ).permitAll()
                 .requestMatchers("/api/health").permitAll()
                 .requestMatchers(
                     HttpMethod.POST,

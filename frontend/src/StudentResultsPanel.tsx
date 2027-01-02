@@ -46,11 +46,6 @@ function StudentResultsPanel() {
   const [searchQuery, setSearchQuery] = useState('')
 
   const loadResults = useCallback(async () => {
-    if (!apiBaseUrl) {
-      setError('API base URL is not configured.')
-      setIsLoading(false)
-      return
-    }
 
     setIsLoading(true)
     setError(null)

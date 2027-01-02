@@ -64,11 +64,6 @@ function AdminDashboardPage({
   const [showLegacyExams, setShowLegacyExams] = useState(false)
 
   const loadTeachers = useCallback(async () => {
-    if (!apiBaseUrl) {
-      setTeachersError('API base URL is not configured.')
-      setIsLoadingTeachers(false)
-      return
-    }
 
     setIsLoadingTeachers(true)
     setTeachersError(null)
@@ -118,11 +113,6 @@ function AdminDashboardPage({
     }
   }
   const loadAdminExams = useCallback(async () => {
-    if (!apiBaseUrl) {
-      setExamsError('API base URL is not configured.')
-      setIsLoadingExams(false)
-      return
-    }
 
     setIsLoadingExams(true)
     setExamsError(null)
@@ -158,10 +148,6 @@ function AdminDashboardPage({
     setCreateError(null)
     setCreateSuccess(null)
 
-    if (!apiBaseUrl) {
-      setCreateError('API base URL is not configured.')
-      return
-    }
 
     const trimmedFullName = fullName.trim()
     const trimmedEmail = email.trim()

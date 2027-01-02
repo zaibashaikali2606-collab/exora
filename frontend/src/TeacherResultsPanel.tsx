@@ -141,7 +141,7 @@ function TeacherResultsPanel({ exams }: Props) {
       setGradingError(null)
       setGradingMessage(null)
 
-      if (!apiBaseUrl || !selectedExamId) {
+      if (!selectedExamId) {
         setIsLoadingAttempts(false)
         setAttemptsError(null)
         return
@@ -193,15 +193,19 @@ function TeacherResultsPanel({ exams }: Props) {
   }, [apiBaseUrl, selectedExamId])
 
   useEffect(() => {
-    if (!apiBaseUrl || !monitoringAttemptId || !monitoringExamId) {
+    if (!monitoringAttemptId || !monitoringExamId) {
       return
     }
 
-    const socketUrl = apiBaseUrl
-      .replace(/^https:/i, 'wss:')
-      .replace(/^http:/i, 'ws:') + '/ws/monitoring'
+    const socketUrl = new URL(
+      '/ws/monitoring',
+      apiBaseUrl || window.location.origin,
+    )
 
-    const socket = new WebSocket(socketUrl)
+    socketUrl.protocol =
+      socketUrl.protocol === 'https:' ? 'wss:' : 'ws:'
+
+    const socket = new WebSocket(socketUrl.toString())
 
     socket.onopen = () => {
       socket.send(
@@ -216,7 +220,6 @@ function TeacherResultsPanel({ exams }: Props) {
       try {
         const incoming = JSON.parse(messageEvent.data) as Partial<MonitoringEvent>
 
-        // Ignore subscription acknowledgements and unrelated attempts.
         if (
           !incoming.eventId ||
           !incoming.attemptId ||
@@ -263,11 +266,6 @@ function TeacherResultsPanel({ exams }: Props) {
   }, [apiBaseUrl, monitoringAttemptId, monitoringExamId])
 
   async function handleViewAnswers(attemptId: string) {
-    if (!apiBaseUrl) {
-      setAnswersError('API base URL is not configured.')
-      return
-    }
-
     setSelectedAttemptId(attemptId)
     setAttemptAnswers(null)
     setGradeValues({})
@@ -307,7 +305,7 @@ function TeacherResultsPanel({ exams }: Props) {
   }
 
   async function handleGradeDescriptiveAnswers() {
-    if (!apiBaseUrl || !selectedAttemptId) {
+    if (!selectedAttemptId) {
       setGradingError('Select a submitted attempt first.')
       return
     }
@@ -357,10 +355,6 @@ function TeacherResultsPanel({ exams }: Props) {
   }
 
   async function handleViewMonitoring(attemptId: string) {
-    if (!apiBaseUrl) {
-      setMonitoringError('API base URL is not configured.')
-      return
-    }
 
     setMonitoringAttemptId(attemptId)
     setMonitoringEvents([])
@@ -396,7 +390,7 @@ function TeacherResultsPanel({ exams }: Props) {
   }
 
   async function handleSaveFinalGrade(answer: QuestionAnswer) {
-    if (!apiBaseUrl || !selectedAttemptId) {
+    if (!selectedAttemptId) {
       setGradingError('Select a submitted attempt first.')
       return
     }
@@ -480,7 +474,7 @@ function TeacherResultsPanel({ exams }: Props) {
   }
 
   async function handleFinalizeResults() {
-    if (!apiBaseUrl || !selectedAttemptId || !attemptAnswers) {
+    if (!selectedAttemptId || !attemptAnswers) {
       setGradingError('Select a submitted attempt first.')
       return
     }

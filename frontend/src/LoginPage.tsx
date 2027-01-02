@@ -44,10 +44,6 @@ function LoginPage({
       onDismissNotice()
     }
 
-    if (!apiBaseUrl) {
-      setSubmitError('API connection is not configured.')
-      return
-    }
 
     const trimmedEmail = email.trim()
 
