@@ -2,8 +2,11 @@ package com.exora.backend.service;
 
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Optional;
 import java.util.UUID;
+import java.security.SecureRandom;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -12,11 +15,13 @@ import org.springframework.web.server.ResponseStatusException;
 
 import com.exora.backend.entity.Exam;
 import com.exora.backend.entity.ExamAttempt;
+import com.exora.backend.entity.ExamAttemptQuestion;
 import com.exora.backend.entity.Question;
 import com.exora.backend.entity.StudentAnswer;
 import com.exora.backend.entity.User;
 import com.exora.backend.enums.Role;
 import com.exora.backend.repository.ExamAttemptRepository;
+import com.exora.backend.repository.ExamAttemptQuestionRepository;
 import com.exora.backend.repository.ExamRepository;
 import com.exora.backend.repository.QuestionRepository;
 import com.exora.backend.repository.StudentAnswerRepository;
@@ -26,6 +31,7 @@ import com.exora.backend.repository.UserRepository;
 public class ExamAttemptService {
 
     private final ExamAttemptRepository attemptRepository;
+    private final ExamAttemptQuestionRepository attemptQuestionRepository;
     private final ExamRepository examRepository;
     private final UserRepository userRepository;
     private final QuestionRepository questionRepository;
@@ -34,6 +40,7 @@ public class ExamAttemptService {
 
     public ExamAttemptService(
             ExamAttemptRepository attemptRepository,
+            ExamAttemptQuestionRepository attemptQuestionRepository,
             ExamRepository examRepository,
             UserRepository userRepository,
             QuestionRepository questionRepository,
@@ -41,6 +48,7 @@ public class ExamAttemptService {
             ClassroomService classroomService) {
 
         this.attemptRepository = attemptRepository;
+        this.attemptQuestionRepository = attemptQuestionRepository;
         this.examRepository = examRepository;
         this.userRepository = userRepository;
         this.questionRepository = questionRepository;
@@ -81,6 +89,7 @@ public class ExamAttemptService {
         if (activeAttempt.isPresent()) {
             ExamAttempt existingAttempt = activeAttempt.get();
 
+            ensureQuestionOrder(existingAttempt);
             if (Instant.now().isBefore(existingAttempt.getExpiresAt())) {
                 return existingAttempt;
             }
@@ -137,7 +146,9 @@ public class ExamAttemptService {
                 expiresAt
         );
 
-        return attemptRepository.save(attempt);
+        ExamAttempt savedAttempt = attemptRepository.save(attempt);
+        ensureQuestionOrder(savedAttempt);
+        return savedAttempt;
     }
 
     @Transactional
@@ -160,6 +171,7 @@ public class ExamAttemptService {
         }
 
         ExamAttempt attempt = activeAttempt.get();
+        ensureQuestionOrder(attempt);
 
         if (!Instant.now().isBefore(attempt.getExpiresAt())) {
             return Optional.of(
@@ -168,6 +180,58 @@ public class ExamAttemptService {
         }
 
         return activeAttempt;
+    }
+
+    @Transactional
+    public java.util.List<Question> getQuestionsForAttempt(
+            UUID attemptId,
+            Long studentId) {
+
+        ExamAttempt attempt = attemptRepository
+                .findByIdAndStudent_Id(attemptId, studentId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Exam attempt not found."));
+
+        classroomService.requireStudentAssignment(
+                studentId,
+                attempt.getExam().getId()
+        );
+
+        ensureQuestionOrder(attempt);
+
+        return attemptQuestionRepository
+                .findByAttempt_IdOrderByDisplayOrderAsc(attemptId)
+                .stream()
+                .map(ExamAttemptQuestion::getQuestion)
+                .toList();
+    }
+
+    private void ensureQuestionOrder(ExamAttempt attempt) {
+        if (attemptQuestionRepository.existsByAttempt_Id(
+                attempt.getId())) {
+            return;
+        }
+
+        var questions = new ArrayList<>(
+                questionRepository.findByExamIdOrderByQuestionOrderAsc(
+                        attempt.getExam().getId()));
+
+        Collections.shuffle(questions, new SecureRandom());
+
+        var attemptQuestions = new ArrayList<ExamAttemptQuestion>();
+
+        for (int i = 0; i < questions.size(); i++) {
+            attemptQuestions.add(
+                    new ExamAttemptQuestion(
+                            attempt,
+                            questions.get(i),
+                            i + 1
+                    )
+            );
+        }
+
+        attemptQuestionRepository.saveAll(attemptQuestions);
     }
 
     @Transactional
