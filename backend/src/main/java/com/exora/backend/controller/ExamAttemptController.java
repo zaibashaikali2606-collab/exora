@@ -20,6 +20,7 @@ import com.exora.backend.entity.Question;
 import com.exora.backend.entity.StudentAnswer;
 import com.exora.backend.repository.ExamAttemptRepository;
 import com.exora.backend.repository.StudentAnswerRepository;
+import com.exora.backend.repository.QuestionRepository;
 import com.exora.backend.service.AuthService;
 import com.exora.backend.service.ExamAttemptService;
 
@@ -30,14 +31,17 @@ public class ExamAttemptController {
     private final ExamAttemptService attemptService;
     private final ExamAttemptRepository attemptRepository;
     private final StudentAnswerRepository answerRepository;
+    private final QuestionRepository questionRepository;
 
     public ExamAttemptController(
             ExamAttemptService attemptService,
             ExamAttemptRepository attemptRepository,
-            StudentAnswerRepository answerRepository) {
+            StudentAnswerRepository answerRepository,
+            QuestionRepository questionRepository) {
         this.attemptService = attemptService;
         this.attemptRepository = attemptRepository;
         this.answerRepository = answerRepository;
+        this.questionRepository = questionRepository;
     }
 
     private Long getStudentId(Authentication authentication) {
@@ -95,26 +99,52 @@ public class ExamAttemptController {
                 .filter(attempt ->
                         attempt.getStatus() != ExamAttempt.Status.IN_PROGRESS)
                 .map(attempt -> {
-    boolean gradingPending =
-            hasPendingDescriptiveGrades(attempt);
 
-    boolean resultsFinalized =
-            attempt.isResultsFinalized();
+                    boolean gradingPending =
+                            hasPendingDescriptiveGrades(attempt);
 
-    return new StudentResultResponse(
-            attempt.getId(),
-            attempt.getExam().getTitle(),
-            attempt.getStatus().name(),
-            attempt.getSubmittedAt(),
-            resultsFinalized
-                    ? attempt.getMarksObtained()
-                    : null,
-            attempt.getTotalMarks(),
-            gradingPending,
-            resultsFinalized,
-            attempt.getResultsFinalizedAt()
-    );
-})
+                    boolean resultsFinalized =
+                            attempt.isResultsFinalized();
+
+                    List<StudentAnswer> answers =
+                            answerRepository.findByAttempt_Id(attempt.getId());
+
+                    int mcqMarksObtained = answers.stream()
+                            .filter(answer ->
+                                    answer.getQuestion().getQuestionType()
+                                            == Question.QuestionType.MCQ)
+                            .mapToInt(answer ->
+                                    answer.getAwardedPoints() == null
+                                            ? 0
+                                            : answer.getAwardedPoints())
+                            .sum();
+
+                    int mcqTotalMarks = questionRepository
+                            .findByExamIdOrderByQuestionOrderAsc(
+                                    attempt.getExam().getId())
+                            .stream()
+                            .filter(question ->
+                                    question.getQuestionType()
+                                            == Question.QuestionType.MCQ)
+                            .mapToInt(Question::getPoints)
+                            .sum();
+
+                    return new StudentResultResponse(
+                            attempt.getId(),
+                            attempt.getExam().getTitle(),
+                            attempt.getStatus().name(),
+                            attempt.getSubmittedAt(),
+                            resultsFinalized
+                                    ? attempt.getMarksObtained()
+                                    : null,
+                            attempt.getTotalMarks(),
+                            mcqMarksObtained,
+                            mcqTotalMarks,
+                            gradingPending,
+                            resultsFinalized,
+                            attempt.getResultsFinalizedAt()
+                    );
+                })
                 .toList();
     }
 
@@ -226,6 +256,8 @@ public class ExamAttemptController {
             Instant submittedAt,
             Integer marksObtained,
             Integer totalMarks,
+            Integer mcqMarksObtained,
+            Integer mcqTotalMarks,
             boolean gradingPending,
             boolean resultsFinalized,
             Instant resultsFinalizedAt
