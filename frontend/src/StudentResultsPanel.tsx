@@ -8,6 +8,8 @@ interface StudentResult {
   submittedAt: string | null
   marksObtained: number | null
   totalMarks: number | null
+  mcqMarksObtained: number
+  mcqTotalMarks: number
   gradingPending: boolean
   resultsFinalized: boolean
   resultsFinalizedAt: string | null
@@ -218,6 +220,8 @@ function StudentResultsPanel() {
               result.totalMarks !== null &&
               result.totalMarks > 0
 
+            const hasMcqScore = result.mcqTotalMarks > 0
+
             const percentage = hasScore
               ? Math.min(
                   100,
@@ -276,6 +280,17 @@ function StudentResultsPanel() {
 
                         <span className="exora-result-card__percentage">
                           {percentage!.toFixed(1)}% achieved
+                        </span>
+                      </>
+                    ) : !result.resultsFinalized && hasMcqScore ? (
+                      <>
+                        <div className="exora-result-card__marks">
+                          <strong>{result.mcqMarksObtained}</strong>
+                          <span>/ {result.mcqTotalMarks} MCQ marks</span>
+                        </div>
+
+                        <span className="exora-result-card__percentage">
+                          Provisional MCQ score
                         </span>
                       </>
                     ) : (
