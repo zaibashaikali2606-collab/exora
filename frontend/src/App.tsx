@@ -6,6 +6,7 @@ import AdminDashboardPage from './AdminDashboardPage'
 import LoginPage from './LoginPage'
 import StudentHomePage from './StudentHomePage'
 import TeacherClassroomsPanel from './TeacherClassroomsPanel'
+import TeacherDashboardPage from './TeacherDashboardPage'
 import StudentRegisterPage from './StudentRegisterPage'
 import {
   ensureCsrfToken,
@@ -28,6 +29,8 @@ interface Exam {
   description: string | null
   durationMinutes: number
   attemptLimit: number
+  availableFrom: string | null
+  availableUntil: string | null
   status: ExamStatus
   createdAt: string
   updatedAt: string
@@ -38,6 +41,8 @@ interface CreateExamPayload {
   description: string | null
   durationMinutes: number
   attemptLimit: number
+  availableFrom: string
+  availableUntil: string
 }
 
 interface Question {
@@ -95,11 +100,9 @@ function App() {
   const [isCheckingSession, setIsCheckingSession] = useState<boolean>(() => Boolean(apiBaseUrl))
   const [isLoggingOut, setIsLoggingOut] = useState(false)
   const [authNotice, setAuthNotice] = useState<string | null>(null)
-
-
-  const [apiStatus, setApiStatus] = useState<string>(() =>
-    apiBaseUrl ? 'Checking...' : 'Not configured',
-  )
+  const [activeTeacherSection, setActiveTeacherSection] = useState<
+  'dashboard' | 'classrooms' | 'exams' | 'results' | 'profile'
+>('dashboard')
 
   const [exams, setExams] = useState<Exam[]>([])
   const [isLoadingExams, setIsLoadingExams] = useState<boolean>(false)
@@ -111,6 +114,8 @@ function App() {
   const [description, setDescription] = useState('')
   const [durationMinutes, setDurationMinutes] = useState('30')
   const [attemptLimit, setAttemptLimit] = useState('1')
+  const [availableFrom, setAvailableFrom] = useState('')
+  const [availableUntil, setAvailableUntil] = useState('')
 
   const [isSubmittingExam, setIsSubmittingExam] = useState(false)
   const [examSubmitError, setExamSubmitError] = useState<string | null>(null)
@@ -119,6 +124,7 @@ function App() {
   const [publishError, setPublishError] = useState<{ examId: string; message: string } | null>(null)
 
   const [selectedExamId, setSelectedExamId] = useState<string | null>(null)
+  const [isSavedExamsOpen, setIsSavedExamsOpen] = useState(false)
   const [questions, setQuestions] = useState<Question[]>([])
   const [isLoadingQuestions, setIsLoadingQuestions] = useState(false)
   const [questionLoadError, setQuestionLoadError] = useState<string | null>(null)
@@ -217,24 +223,6 @@ function App() {
 
     let cancelled = false
 
-    fetch(`${apiBaseUrl}/api/health`, { credentials: 'include' })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error('API unavailable')
-        }
-        return response.json()
-      })
-      .then((data: { status?: string }) => {
-        if (!cancelled) {
-          setApiStatus(data.status || 'UP')
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setApiStatus('Disconnected')
-        }
-      })
-
     fetchCurrentUser(apiBaseUrl)
       .then((user) => {
         if (!cancelled) {
@@ -329,6 +317,7 @@ function App() {
   }, [apiBaseUrl, selectedExamId, fetchQuestions])
 
   function handleSelectExam(examId: string) {
+    setIsSavedExamsOpen(false)
     setSelectedExamId(examId)
     setQuestions([])
     setIsLoadingQuestions(Boolean(apiBaseUrl))
@@ -425,11 +414,34 @@ function App() {
       setExamSubmitError('Allowed attempts must be a whole number between 1 and 10.')
       return
     }
+    if (!availableFrom || !availableUntil) {
+      setExamSubmitError('Both availability dates and times are required.')
+      return
+    }
+
+    const availableFromDate = new Date(availableFrom)
+    const availableUntilDate = new Date(availableUntil)
+
+    if (
+      Number.isNaN(availableFromDate.getTime()) ||
+      Number.isNaN(availableUntilDate.getTime())
+    ) {
+      setExamSubmitError('Please enter valid availability dates and times.')
+      return
+    }
+
+    if (availableUntilDate.getTime() <= availableFromDate.getTime()) {
+      setExamSubmitError('Available until must be later than Available from.')
+      return
+    }
+
     const payload: CreateExamPayload = {
       title: trimmedTitle,
       description: trimmedDescription || null,
       durationMinutes: parsedDuration,
       attemptLimit: parsedAttemptLimit,
+      availableFrom: availableFromDate.toISOString(),
+      availableUntil: availableUntilDate.toISOString(),
     }
 
     setIsSubmittingExam(true)
@@ -454,6 +466,8 @@ function App() {
       setDescription('')
       setDurationMinutes('30')
       setAttemptLimit('1')
+      setAvailableFrom('')
+      setAvailableUntil('')
       setExamSubmitSuccess(`Exam "${createdExam.title}" created successfully.`)
 
       await refreshExams()
@@ -661,24 +675,272 @@ function App() {
     }
   }
 
-  const teacherStudioView = (
-    <div className="exam-layout teacher-dashboard">
-      <section className="teacher-dashboard__intro teacher-dashboard__welcome" aria-labelledby="teacher-dashboard-title">
+      const teacherStudioView = (
+      <TeacherDashboardPage
+  teacher={authenticatedUser!}
+  isLoggingOut={isLoggingOut}
+  onLogout={() => void handleHeaderLogout()}
+  activeSection={activeTeacherSection}
+  onSectionChange={setActiveTeacherSection}
+>
+  <div className="exam-layout teacher-dashboard">
+        {activeTeacherSection === 'dashboard' && (
+  <div className="space-y-9">
+    {/* Welcome Banner */}
+      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#142844] via-[#173C55] to-[#087E80] p-7 text-white shadow-lg sm:p-9">
+      <div className="relative z-10 flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
         <div>
-          <p className="teacher-dashboard__eyebrow">TEACHER WORKSPACE</p>
-          <h1 id="teacher-dashboard-title">Manage your exams and classrooms</h1>
-          <p className="teacher-dashboard__description">
-            Create assessments, organize classrooms, review student answers and monitor exam activity.
+          <p className="mb-3 text-xs font-bold tracking-[0.2em] text-teal-300">
+            TEACHER WORKSPACE
+          </p>
+           <h1 className="text-4xl font-bold sm:text-5xl">
+            Welcome, {authenticatedUser?.fullName || 'Teacher'}!
+          </h1>
+          <p className="mt-3 max-w-2xl text-base leading-7 text-slate-300 sm:text-lg">
+            Manage your examinations, organize classrooms and monitor your students' progress from one place.
           </p>
         </div>
-      </section>
-          {authenticatedUser?.role === 'TEACHER' && (
-            <TeacherClassroomsPanel exams={exams} />
-          )}
-          {authenticatedUser?.role === 'TEACHER' && (
-  <TeacherResultsPanel exams={exams} />
+
+        <button
+          type="button"
+          onClick={() => setActiveTeacherSection('exams')}
+          className="shrink-0 rounded-xl bg-teal-500 px-6 py-3 text-sm font-bold text-white shadow-md transition hover:bg-teal-400"
+        >
+          + Create New Exam
+        </button>
+                </div>
+
+      <div className="absolute -right-10 -top-24 h-64 w-64 rounded-full border-[35px] border-white/5" />
+      <div className="absolute -bottom-32 right-40 h-64 w-64 rounded-full border-[30px] border-white/5" />
+    </section>
+
+    {/* Statistics */}
+    <section>
+      <h2 className="mb-4 text-2xl font-bold tracking-tight text-slate-800">
+        Examination Overview
+      </h2>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
+          <article className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+          <div className="flex items-center justify-between">
+  <p className="text-sm font-medium text-slate-500">Total Exams</p>
+  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-xl text-blue-700">
+    ▤
+  </span>
+</div>
+          <p className="mt-3 text-3xl font-bold text-slate-900">
+            {exams.length}
+          </p>
+          <p className="mt-2 text-xs text-slate-400">All your examinations</p>
+        </article>
+
+          <article className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+          <div className="flex items-center justify-between">
+  <p className="text-sm font-medium text-slate-500">Published Exams</p>
+  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-xl text-emerald-700">
+    ✓
+  </span>
+</div>
+          <p className="mt-3 text-3xl font-bold text-teal-600">
+            {exams.filter((exam) => exam.status === 'PUBLISHED').length}
+          </p>
+          <p className="mt-2 text-xs text-slate-400">Available to students</p>
+        </article>
+
+          <article className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+          <div className="flex items-center justify-between">
+  <p className="text-sm font-medium text-slate-500">Draft Exams</p>
+  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-xl text-amber-700">
+    ✎
+  </span>
+</div>
+          <p className="mt-3 text-3xl font-bold text-amber-600">
+            {exams.filter((exam) => exam.status === 'DRAFT').length}
+          </p>
+          <p className="mt-2 text-xs text-slate-400">Not yet published</p>
+        </article>
+
+          <article className="rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
+          <div className="flex items-center justify-between">
+  <p className="text-sm font-medium text-slate-500">Archived Exams</p>
+  <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-slate-100 text-xl text-slate-600">
+    ▣
+  </span>
+</div>
+          <p className="mt-3 text-3xl font-bold text-slate-600">
+            {exams.filter((exam) => exam.status === 'ARCHIVED').length}
+          </p>
+          <p className="mt-2 text-xs text-slate-400">Completed or archived</p>
+        </article>
+
+      </div>
+    </section>
+
+    {/* Recent Exams */}
+    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-lg font-bold text-slate-800">Recent Exams</h2>
+          <p className="mt-1 text-sm text-slate-500">
+            Your latest examination activity
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setActiveTeacherSection('exams')}
+          className="text-sm font-semibold text-teal-700 hover:text-teal-900"
+        >
+          Manage Exams →
+        </button>
+      </div>
+
+      {exams.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-slate-300 px-5 py-10 text-center">
+          <p className="text-base font-semibold text-slate-700">
+            No examinations created yet
+          </p>
+          <p className="mt-2 text-sm text-slate-500">
+            Create your first exam to get started.
+          </p>
+          <button
+            type="button"
+            onClick={() => setActiveTeacherSection('exams')}
+            className="mt-4 rounded-lg bg-teal-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-teal-700"
+          >
+            Create Your First Exam
+          </button>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {[...exams]
+            .sort(
+              (a, b) =>
+                new Date(b.updatedAt).getTime() -
+                new Date(a.updatedAt).getTime()
+            )
+            .slice(0, 5)
+            .map((exam) => (
+              <div
+                key={exam.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-100 bg-slate-50 p-4"
+              >
+                <div className="min-w-0">
+                  <h3 className="truncate font-semibold text-slate-800">
+                    {exam.title}
+                  </h3>
+                  <p className="mt-1 text-xs text-slate-500">
+                    {exam.durationMinutes} minutes · {exam.attemptLimit} allowed attempts
+                  </p>
+                </div>
+
+                <span
+                  className={`rounded-full px-3 py-1 text-xs font-bold ${
+                    exam.status === 'PUBLISHED'
+                      ? 'bg-teal-100 text-teal-800'
+                      : exam.status === 'DRAFT'
+                        ? 'bg-amber-100 text-amber-800'
+                        : 'bg-slate-200 text-slate-700'
+                  }`}
+                >
+                  {exam.status}
+                </span>
+              </div>
+            ))}
+        </div>
+      )}
+    </section>
+
+    {/* Quick Actions */}
+    <section>
+      <h2 className="mb-4 text-lg font-bold text-slate-800">
+        Quick Actions
+      </h2>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+
+        <button
+          type="button"
+          onClick={() => setActiveTeacherSection('classrooms')}
+          className="rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-1 hover:border-teal-300 hover:shadow-md"
+        >
+          <span className="text-2xl">▦</span>
+          <h3 className="mt-3 font-bold text-slate-800">Manage Classrooms</h3>
+          <p className="mt-2 text-sm text-slate-500">
+            Organize your classrooms and manage student access.
+          </p>
+          <span className="mt-4 inline-block text-sm font-semibold text-teal-700">
+            Open Classrooms →
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTeacherSection('exams')}
+          className="rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-1 hover:border-teal-300 hover:shadow-md"
+        >
+          <span className="text-2xl">▤</span>
+          <h3 className="mt-3 font-bold text-slate-800">Manage Exams</h3>
+          <p className="mt-2 text-sm text-slate-500">
+            Create examinations, add questions and publish them.
+          </p>
+          <span className="mt-4 inline-block text-sm font-semibold text-teal-700">
+            Open Exams →
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTeacherSection('results')}
+          className="rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-1 hover:border-teal-300 hover:shadow-md"
+        >
+          <span className="text-2xl">▥</span>
+          <h3 className="mt-3 font-bold text-slate-800">View Results</h3>
+          <p className="mt-2 text-sm text-slate-500">
+            Review examination results and student performance.
+          </p>
+          <span className="mt-4 inline-block text-sm font-semibold text-teal-700">
+            Open Results →
+          </span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setActiveTeacherSection('profile')}
+          className="rounded-xl border border-slate-200 bg-white p-5 text-left shadow-sm transition hover:-translate-y-1 hover:border-teal-300 hover:shadow-md"
+        >
+          <span className="text-2xl">◎</span>
+          <h3 className="mt-3 font-bold text-slate-800">My Profile</h3>
+          <p className="mt-2 text-sm text-slate-500">
+            View your teacher account information and profile details.
+          </p>
+          <span className="mt-4 inline-block text-sm font-semibold text-teal-700">
+            Open Profile →
+          </span>
+        </button>
+
+      </div>
+    </section>
+
+  </div>
 )}
-          <section className="panel" aria-labelledby="create-exam-heading">
+          {activeTeacherSection === 'classrooms' &&
+  authenticatedUser?.role === 'TEACHER' && (
+    <div id="teacher-classrooms" className="scroll-mt-24">
+    <TeacherClassroomsPanel exams={exams} />
+  </div>
+)}
+          {activeTeacherSection === 'results' &&
+  authenticatedUser?.role === 'TEACHER' && (
+    <div id="teacher-results" className="scroll-mt-24">
+    <TeacherResultsPanel exams={exams} />
+  </div>
+)}
+          {activeTeacherSection === 'exams' && (
+  <div className="teacher-exam-studio">
+            <section
+                id="teacher-exams" className="panel teacher-exam-studio__create scroll-mt-24" aria-labelledby="create-exam-heading">
             <h2 id="create-exam-heading">Create Exam</h2>
 
             <form className="exam-form" onSubmit={handleExamSubmit} noValidate>
@@ -764,6 +1026,49 @@ function App() {
                 />
                 <span className="field-hint">Whole number between 1 and 10.</span>
               </div>
+
+              <div className="field">
+                <label htmlFor="exam-available-from">
+                  Available from <span aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="exam-available-from"
+                  name="availableFrom"
+                  type="datetime-local"
+                  required
+                  value={availableFrom}
+                  disabled={isSubmittingExam}
+                  onChange={(event) => {
+                    setAvailableFrom(event.target.value)
+                    if (examSubmitError) setExamSubmitError(null)
+                  }}
+                />
+                <span className="field-hint">
+                  Date and local time when students can start attempting this exam.
+                </span>
+              </div>
+
+              <div className="field">
+                <label htmlFor="exam-available-until">
+                  Available until <span aria-hidden="true">*</span>
+                </label>
+                <input
+                  id="exam-available-until"
+                  name="availableUntil"
+                  type="datetime-local"
+                  required
+                  value={availableUntil}
+                  disabled={isSubmittingExam}
+                  onChange={(event) => {
+                    setAvailableUntil(event.target.value)
+                    if (examSubmitError) setExamSubmitError(null)
+                  }}
+                />
+                <span className="field-hint">
+                  Last time students can start. Existing attempts can finish after this time.
+                </span>
+              </div>
+
               {examSubmitError && (
                 <p className="alert alert--error" role="alert">
                   {examSubmitError}
@@ -788,114 +1093,7 @@ function App() {
             </form>
           </section>
 
-          <section className="panel" aria-labelledby="saved-exams-heading">
-            <div className="panel-header">
-              <h2 id="saved-exams-heading">Saved Exams</h2>
-              <button
-                type="button"
-                className="secondary-button"
-                onClick={refreshExams}
-                disabled={isLoadingExams || isSubmittingExam}
-              >
-                {isLoadingExams ? 'Refreshing...' : 'Refresh'}
-              </button>
-            </div>
-
-            {isLoadingExams && (
-              <p className="alert alert--info" role="status">
-                Loading exams...
-              </p>
-            )}
-
-            {loadError && (
-              <p className="alert alert--error" role="alert">
-                {loadError}
-              </p>
-            )}
-
-            {!isLoadingExams && !loadError && exams.length === 0 && (
-              <p className="empty-state">No exams have been created yet.</p>
-            )}
-
-            {!loadError && exams.length > 0 && (
-              <ul className="exam-list">
-                {exams.map((exam) => {
-                  const isSelected = exam.id === selectedExamId
-                  return (
-                    <li
-                      key={exam.id}
-                      className={`exam-card ${isSelected ? 'exam-card--selected' : ''}`}
-                    >
-                      <div className="exam-card-header">
-                        <div className="exam-card-title-group">
-                          <h3>{exam.title}</h3>
-                          <span
-                            className={`status-badge status-badge--${exam.status.toLowerCase()}`}
-                          >
-                            {exam.status}
-                          </span>
-                        </div>
-
-                        <button
-                          type="button"
-                          className={isSelected ? 'primary-button' : 'secondary-button'}
-                          aria-pressed={isSelected}
-                          onClick={() => handleSelectExam(exam.id)}
-                        >
-                          {isSelected ? 'Selected' : 'Manage Questions'}
-                        </button>
-                        {exam.status === 'DRAFT' && (
-                          <button
-                            type="button"
-                            className="primary-button"
-                            disabled={publishingExamId !== null}
-                            onClick={() => handlePublishExam(exam.id)}
-                          >
-                            {publishingExamId === exam.id ? 'Publishing...' : 'Publish'}
-                          </button>
-                        )}
-                      </div>
-
-                      {publishError?.examId === exam.id && (
-                        <p className="alert alert--error" role="alert">
-                          {publishError.message}
-                        </p>
-                      )}
-
-                      {exam.description && (
-                        <p className="exam-description">{exam.description}</p>
-                      )}
-
-                      <dl className="exam-meta">
-                        <div>
-                          <dt>Duration</dt>
-                          <dd>{exam.durationMinutes} min</dd>
-                        </div>
-                        <div>
-                          <dt>Allowed attempts</dt>
-                          <dd>{exam.attemptLimit}</dd>
-                        </div>
-                        <div>
-                          <dt>Created</dt>
-                          <dd>{formatTimestamp(exam.createdAt)}</dd>
-                        </div>
-                        <div>
-                          <dt>Updated</dt>
-                          <dd>{formatTimestamp(exam.updatedAt)}</dd>
-                        </div>
-                        <div>
-                          <dt>ID</dt>
-                          <dd className="exam-id">{exam.id}</dd>
-                        </div>
-                      </dl>
-                    </li>
-                  )
-                })}
-              </ul>
-            )}
-          </section>
-
-          <section className="panel" aria-labelledby="exam-questions-heading">
+          <section className="panel teacher-exam-studio__questions" aria-labelledby="exam-questions-heading">
             <div className="panel-header">
               <div>
                 <h2 id="exam-questions-heading">
@@ -1275,12 +1473,173 @@ function App() {
               </div>
             )}
           </section>
+
+          <section className="teacher-exam-studio__saved-trigger">
+            <div>
+              <span className="teacher-exam-studio__eyebrow">EXAM LIBRARY</span>
+              <h2>Your Saved Exams</h2>
+              <p>Open your exams to manage questions, review details or publish drafts.</p>
+            </div>
+            <button
+              type="button"
+              className="primary-button"
+              onClick={() => setIsSavedExamsOpen(true)}
+            >
+              <span>View Saved Exams ({exams.length})</span>
+            </button>
+          </section>
+
+          {isSavedExamsOpen && (
+            <div
+              className="teacher-exam-modal-backdrop"
+              onClick={() => setIsSavedExamsOpen(false)}
+            >
+              <div
+                className="teacher-exam-modal"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="saved-exams-heading"
+                onClick={(event) => event.stopPropagation()}
+              >
+                <div className="teacher-exam-modal__top">
+                  <div>
+                    <span className="teacher-exam-studio__eyebrow">YOUR LIBRARY</span>
+                    <h2>Saved Exams</h2>
+                    <p>{exams.length} exam{exams.length === 1 ? '' : 's'} in your workspace</p>
+                  </div>
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    aria-label="Close saved exams"
+                    onClick={() => setIsSavedExamsOpen(false)}
+                  >
+                    ✕
+                  </button>
+                </div>
+
+                <section className="panel" aria-labelledby="saved-exams-heading">
+            <div className="panel-header">
+              <h2 id="saved-exams-heading">Saved Exams</h2>
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={refreshExams}
+                disabled={isLoadingExams || isSubmittingExam}
+              >
+                {isLoadingExams ? 'Refreshing...' : 'Refresh'}
+              </button>
+            </div>
+
+            {isLoadingExams && (
+              <p className="alert alert--info" role="status">
+                Loading exams...
+              </p>
+            )}
+
+            {loadError && (
+              <p className="alert alert--error" role="alert">
+                {loadError}
+              </p>
+            )}
+
+            {!isLoadingExams && !loadError && exams.length === 0 && (
+              <p className="empty-state">No exams have been created yet.</p>
+            )}
+
+            {!loadError && exams.length > 0 && (
+              <ul className="exam-list">
+                {exams.map((exam) => {
+                  const isSelected = exam.id === selectedExamId
+                  return (
+                    <li
+                      key={exam.id}
+                      className={`exam-card ${isSelected ? 'exam-card--selected' : ''}`}
+                    >
+                      <div className="exam-card-header">
+                        <div className="exam-card-title-group">
+                          <h3>{exam.title}</h3>
+                          <span
+                            className={`status-badge status-badge--${exam.status.toLowerCase()}`}
+                          >
+                            {exam.status}
+                          </span>
+                        </div>
+
+                        <button
+                          type="button"
+                          className={isSelected ? 'primary-button' : 'secondary-button'}
+                          aria-pressed={isSelected}
+                          onClick={() => handleSelectExam(exam.id)}
+                        >
+                          {isSelected ? 'Selected' : 'Manage Questions'}
+                        </button>
+                        {exam.status === 'DRAFT' && (
+                          <button
+                            type="button"
+                            className="primary-button"
+                            disabled={publishingExamId !== null}
+                            onClick={() => handlePublishExam(exam.id)}
+                          >
+                            {publishingExamId === exam.id ? 'Publishing...' : 'Publish'}
+                          </button>
+                        )}
+                      </div>
+
+                      {publishError?.examId === exam.id && (
+                        <p className="alert alert--error" role="alert">
+                          {publishError.message}
+                        </p>
+                      )}
+
+                      {exam.description && (
+                        <p className="exam-description">{exam.description}</p>
+                      )}
+
+                      <dl className="exam-meta">
+                        <div>
+                          <dt>Duration</dt>
+                          <dd>{exam.durationMinutes} min</dd>
+                        </div>
+                        <div>
+                          <dt>Allowed attempts</dt>
+                          <dd>{exam.attemptLimit}</dd>
+                        </div>
+                        <div>
+                          <dt>Created</dt>
+                          <dd>{formatTimestamp(exam.createdAt)}</dd>
+                        </div>
+                        <div>
+                          <dt>Updated</dt>
+                          <dd>{formatTimestamp(exam.updatedAt)}</dd>
+                        </div>
+                        <div>
+                          <dt>ID</dt>
+                          <dd className="exam-id">{exam.id}</dd>
+                        </div>
+                      </dl>
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </section>
+              </div>
+            </div>
+          )}
+          </div>
+        )}
         </div>
+        </TeacherDashboardPage>
   )
 
   return (
     <main className="exora-page">
-      {location.pathname !== '/admin' && (
+        {location.pathname !== '/login' &&
+  location.pathname !== '/register' &&
+  location.pathname !== '/admin' &&
+  location.pathname !== '/teacher' &&
+  location.pathname !== '/student' &&
+  authenticatedUser?.role !== 'STUDENT' && (
       <header className="exora-header">
   <div className="exora-header-brand">
     <h1>Exora</h1>
@@ -1312,17 +1671,6 @@ function App() {
           </button>
         )}
 
-        {authenticatedUser.role === 'STUDENT' && (
-          <button
-            type="button"
-            className={location.pathname === '/student' ? 'primary-button' : 'secondary-button'}
-            aria-pressed={location.pathname === '/student'}
-            onClick={() => navigate('/student')}
-          >
-            Student Dashboard
-          </button>
-        )}
-
         <button
           type="button"
           className="secondary-button"
@@ -1334,18 +1682,6 @@ function App() {
       </nav>
     )}
 
-    {import.meta.env.DEV && (
-      <p className="health-indicator">
-        Backend connection:{' '}
-        <strong
-          className={`health-badge ${
-            apiStatus === 'UP' ? 'health-badge--up' : 'health-badge--down'
-          }`}
-        >
-          {apiStatus}
-        </strong>
-      </p>
-    )}
   </div>
 </header>
       )}
@@ -1398,10 +1734,9 @@ function App() {
             path="/student"
             element={
               authenticatedUser?.role === 'STUDENT' ? (
-                <StudentHomePage
-                  student={authenticatedUser}
-                  onSignedOut={handleSignedOut}
-                />
+              <StudentHomePage
+  student={authenticatedUser}
+  onSignedOut={handleSignedOut}/>
               ) : (
                 <Navigate
                   to={authenticatedUser ? getHomePathForRole(authenticatedUser.role) : '/login'}
@@ -1433,7 +1768,6 @@ function App() {
                 onSignedOut={handleSignedOut}
                 onLogout={handleHeaderLogout}
                 isLoggingOut={isLoggingOut}
-                apiStatus={apiStatus}
 />
               ) : (
                 <Navigate

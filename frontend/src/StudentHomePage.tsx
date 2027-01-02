@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   fetchPublishedExams,
   fetchStudentClassrooms,
+  fetchStudentClassroomExams,
   fetchStudentExamQuestions,
   fetchActiveExamAttempt,
   getApiBaseUrl,
@@ -24,17 +25,68 @@ interface StudentHomePageProps {
   onSignedOut: () => void
 }
 
+type ExamAvailability = 'UPCOMING' | 'AVAILABLE' | 'CLOSED'
+
+function getExamAvailability(exam: PublishedExam, now: number): ExamAvailability {
+  const from = exam.availableFrom ? new Date(exam.availableFrom).getTime() : null
+  const until = exam.availableUntil ? new Date(exam.availableUntil).getTime() : null
+
+  if (
+    (from !== null && Number.isNaN(from)) ||
+    (until !== null && Number.isNaN(until))
+  ) {
+    return 'CLOSED'
+  }
+
+  if (from !== null && now < from) return 'UPCOMING'
+  if (until !== null && now >= until) return 'CLOSED'
+
+  return 'AVAILABLE'
+}
+
+function formatAvailabilityDate(value: string | null): string {
+  if (!value) return 'Not restricted'
+  const date = new Date(value)
+  return Number.isNaN(date.getTime())
+    ? 'Unavailable'
+    : date.toLocaleString()
+}
+
 function StudentHomePage({ student, onSignedOut }: StudentHomePageProps) {
   const apiBaseUrl = getApiBaseUrl()
 
   const [isLoggingOut, setIsLoggingOut] = useState(false)
+  const [activeSection, setActiveSection] = useState<
+  'dashboard' | 'classrooms' | 'exams' | 'results' | 'profile'
+>('dashboard')
+
   const [logoutError, setLogoutError] = useState<string | null>(null)
 
   const [exams, setExams] = useState<PublishedExam[]>([])
   const [isLoadingExams, setIsLoadingExams] = useState(true)
   const [examError, setExamError] = useState<string | null>(null)
+  const [availabilityClock, setAvailabilityClock] = useState(() => Date.now())
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      setAvailabilityClock(Date.now())
+    }, 30000)
+
+    return () => window.clearInterval(intervalId)
+  }, [])
 
   const [classrooms, setClassrooms] = useState<StudentClassroom[]>([])
+  const [selectedClassroom, setSelectedClassroom] =
+  useState<StudentClassroom | null>(null)
+
+  const [classroomExams, setClassroomExams] =
+  useState<PublishedExam[]>([])
+
+  const [isLoadingClassroomExams, setIsLoadingClassroomExams] =
+  useState(false)
+
+  const [classroomExamsError, setClassroomExamsError] =
+  useState<string | null>(null)
   const [isLoadingClassrooms, setIsLoadingClassrooms] = useState(true)
   const [joinCode, setJoinCode] = useState('')
   const [isJoiningClassroom, setIsJoiningClassroom] = useState(false)
@@ -49,6 +101,7 @@ function StudentHomePage({ student, onSignedOut }: StudentHomePageProps) {
   const [answers, setAnswers] = useState<Record<string, string>>({})
   const [attempt, setAttempt] = useState<ExamAttemptResponse | null>(null)
   const [remainingSeconds, setRemainingSeconds] = useState(0)
+  const [timerInitialized, setTimerInitialized] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [result, setResult] = useState<ExamAttemptResponse | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
@@ -56,9 +109,12 @@ function StudentHomePage({ student, onSignedOut }: StudentHomePageProps) {
 
   const pendingSaves = useRef<Map<string, Promise<void>>>(new Map())
   const submissionStarted = useRef(false)
-    const [monitoringEventCount, setMonitoringEventCount] = useState(0)
+  const [monitoringEventCount, setMonitoringEventCount] = useState(0)
   const [monitoringError, setMonitoringError] = useState<string | null>(null)
   const lastMonitoringEventAt = useRef(0)
+  const [isFullscreen, setIsFullscreen] = useState(false)
+  const [showFullscreenWarning, setShowFullscreenWarning] = useState(false)
+  const [fullscreenError, setFullscreenError] = useState<string | null>(null)
 
   useEffect(() => {
     let isActive = true
@@ -173,7 +229,66 @@ function StudentHomePage({ student, onSignedOut }: StudentHomePageProps) {
     }
   }
 
+    async function handleSelectClassroom(classroom: StudentClassroom) {
+    if (!apiBaseUrl) {
+      setClassroomExamsError('API base URL is not configured.')
+      return
+    }
+
+    setSelectedClassroom(classroom)
+    setClassroomExams([])
+    setClassroomExamsError(null)
+    setIsLoadingClassroomExams(true)
+
+    try {
+      const assignedExams = await fetchStudentClassroomExams(
+        apiBaseUrl,
+        classroom.id,
+      )
+      setClassroomExams(assignedExams)
+    } catch (error) {
+      setClassroomExamsError(
+        error instanceof Error
+          ? error.message
+          : 'Failed to load exams for this classroom.',
+      )
+    } finally {
+      setIsLoadingClassroomExams(false)
+    }
+  }
+
+  function handleBackToClassrooms() {
+    setSelectedClassroom(null)
+    setClassroomExams([])
+    setClassroomExamsError(null)
+  }
+  function requestExamFullscreen() {
+  if (document.fullscreenElement) {
+    setShowFullscreenWarning(false)
+    setFullscreenError(null)
+    return
+  }
+
+  if (!document.documentElement.requestFullscreen) {
+    setFullscreenError('Fullscreen is not supported by this browser.')
+    setShowFullscreenWarning(true)
+    return
+  }
+
+  void document.documentElement.requestFullscreen()
+    .then(() => {
+      setShowFullscreenWarning(false)
+      setFullscreenError(null)
+    })
+    .catch(() => {
+      setFullscreenError(
+        'Fullscreen could not be activated. Please allow fullscreen and try again.',
+      )
+      setShowFullscreenWarning(true)
+    })
+}
   async function handleStartExam(exam: PublishedExam) {
+    requestExamFullscreen()
     if (!apiBaseUrl) {
       setQuestionError('API base URL is not configured.')
       setMonitoringEventCount(0)
@@ -187,6 +302,7 @@ lastMonitoringEventAt.current = 0
     setAnswers({})
     setAttempt(null)
     setRemainingSeconds(0)
+    setTimerInitialized(false)
     setResult(null)
     setQuestionError(null)
     setSaveError(null)
@@ -201,6 +317,16 @@ lastMonitoringEventAt.current = 0
       const currentAttempt =
         activeAttempt ?? (await startExamAttempt(apiBaseUrl, exam.id))
 
+      console.log('[EXORA ATTEMPT DEBUG]', {
+        source: activeAttempt ? 'RESUMED' : 'NEW',
+        status: currentAttempt.status,
+        startedAt: currentAttempt.startedAt,
+        expiresAt: currentAttempt.expiresAt,
+        browserTime: new Date().toISOString(),
+        expiryTime: Date.parse(currentAttempt.expiresAt),
+        remainingMilliseconds: Date.parse(currentAttempt.expiresAt) - Date.now(),
+      })
+
       setAttempt(currentAttempt)
       const examQuestions = await fetchStudentExamQuestions(apiBaseUrl, exam.id)
       setQuestions(examQuestions)
@@ -214,7 +340,8 @@ lastMonitoringEventAt.current = 0
           throw new Error('The exam expiry time returned by the server is invalid.')
         }
 
-        setRemainingSeconds(Math.max(0, Math.ceil((expiryTime - Date.now()) / 1000)))
+        setRemainingSeconds(Math.max(0, Math.ceil((expiryTime - new Date().getTime()) / 1000)))
+        setTimerInitialized(true)
       }
     } catch (error) {
       setQuestionError(
@@ -310,24 +437,28 @@ lastMonitoringEventAt.current = 0
     return () => window.clearInterval(interval)
   }, [attempt])
 
+   useEffect(() => {
+  if (
+    !attempt ||
+    attempt.status !== 'IN_PROGRESS' ||
+    isSubmitting ||
+    result ||
+    !timerInitialized
+  ) {
+    return
+  }
+
+  if (remainingSeconds <= 0) {
+    void handleSubmitExam(true)
+  }
+}, [
+  remainingSeconds,
+  attempt,
+  isSubmitting,
+  result,
+  timerInitialized,
+])
   useEffect(() => {
-    if (
-      !attempt ||
-      attempt.status !== 'IN_PROGRESS' ||
-      isSubmitting ||
-      result
-    ) {
-      return
-    }
-
-    const expiryTime = Date.parse(attempt.expiresAt)
-    if (!Number.isFinite(expiryTime)) return
-
-    if (Date.now() >= expiryTime) {
-      void handleSubmitExam(true)
-    }
-  }, [remainingSeconds, attempt, isSubmitting, result])
-    useEffect(() => {
     if (
       !apiBaseUrl ||
       !attempt ||
@@ -339,10 +470,13 @@ lastMonitoringEventAt.current = 0
 
     const attemptId = attempt.attemptId
 
-    function recordEvent(eventType: 'TAB_HIDDEN' | 'WINDOW_BLUR') {
+    setIsFullscreen(Boolean(document.fullscreenElement))
+
+    function recordEvent(
+      eventType: 'TAB_HIDDEN' | 'WINDOW_BLUR' | 'FULLSCREEN_EXIT',
+    ) {
       const now = Date.now()
 
-      // Prevent duplicate events from one tab switch.
       if (now - lastMonitoringEventAt.current < 1500) {
         return
       }
@@ -374,12 +508,28 @@ lastMonitoringEventAt.current = 0
       }
     }
 
+    function handleFullscreenChange() {
+      const fullscreenActive = Boolean(document.fullscreenElement)
+
+      setIsFullscreen(fullscreenActive)
+
+      if (!fullscreenActive && document.visibilityState === 'visible') {
+        setShowFullscreenWarning(true)
+        recordEvent('FULLSCREEN_EXIT')
+      } else if (fullscreenActive) {
+        setShowFullscreenWarning(false)
+        setFullscreenError(null)
+      }
+    }
+
     document.addEventListener('visibilitychange', handleVisibilityChange)
     window.addEventListener('blur', handleWindowBlur)
+    document.addEventListener('fullscreenchange', handleFullscreenChange)
 
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange)
       window.removeEventListener('blur', handleWindowBlur)
+      document.removeEventListener('fullscreenchange', handleFullscreenChange)
     }
   }, [apiBaseUrl, attempt, result])
 
@@ -428,40 +578,66 @@ lastMonitoringEventAt.current = 0
   }
 
   const firstName = student.fullName.trim().split(/\s+/)[0] || 'student'
+  const studentInitials = student.fullName
+  .trim()
+  .split(/\s+/)
+  .map((part) => part[0])
+  .slice(0, 2)
+  .join('')
+  .toUpperCase()
+
   const answeredCount = Object.values(answers).filter((answer) => answer.trim()).length
 
-  return (
-    <main className="student-dashboard">
-      <div className="student-dashboard__content">
-        <header className="student-dashboard__welcome">
-          <div className="student-dashboard__identity">
-            <span className="student-dashboard__avatar" aria-hidden="true">
-              {student.fullName.trim().charAt(0).toUpperCase() || 'S'}
-            </span>
-            <div>
-              <p className="student-dashboard__eyebrow">STUDENT SPACE</p>
-              <h1>Welcome back, {firstName}.</h1>
-              <p>Your classrooms, exams, and results—all in one place.</p>
-            </div>
+    return (
+  <main className="student-dashboard student-dashboard--premium">
+
+<div className="min-h-screen">
+{!selectedExam && activeSection !== 'dashboard' && (
+  <div className="student-dashboard__top-navigation">
+    <button
+      type="button"
+      className="student-dashboard__back-button"
+      onClick={() => {
+        handleBackToClassrooms()
+        setActiveSection('dashboard')
+      }}
+    >
+      ← Back to Dashboard
+    </button>
+  </div>
+)}
+  {/* WELCOME BANNER */}
+  {!selectedExam && (
+    <>
+      {activeSection === 'dashboard' && (
+        <header className="student-dashboard__welcome mx-4 mt-6 flex min-h-[170px] items-center gap-5 rounded-2xl border border-slate-200 border-l-4 border-l-teal-500 bg-gradient-to-r from-[#EAF2F6] via-white to-[#E8F8F5] px-6 py-7 shadow-sm sm:mx-7 lg:mx-9 lg:px-8">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#101D35] text-2xl font-extrabold text-white shadow-lg">
+            {studentInitials}
           </div>
-
-          <button
-            type="button"
-            className="student-dashboard__logout"
-            onClick={handleLogout}
-            disabled={isLoggingOut}
-          >
-            {isLoggingOut ? 'Signing out…' : 'Log out'}
-          </button>
+          <div>
+            <p className="mb-2 text-xs font-bold tracking-[0.2em] text-teal-700">
+              STUDENT WORKSPACE
+            </p>
+            <h1 className="text-2xl font-extrabold tracking-tight text-[#172B45] sm:text-3xl">
+              Welcome back, {firstName}.
+            </h1>
+            <p className="mt-2 text-sm leading-relaxed text-slate-500">
+              Your classrooms, exams, and results — all in one place.
+            </p>
+          </div>
         </header>
-
+      )}
+    </>
+  )}
         {logoutError && (
           <p className="alert alert--error" role="alert">{logoutError}</p>
         )}
 
-        {!selectedExam ? (
-          <>
-            <section className="student-dashboard__summary" aria-label="Your activity">
+          {!selectedExam ? (
+  <>
+      {activeSection === 'dashboard' && (
+  <>
+    <section className="student-dashboard__summary" aria-label="Your activity">
               <article className="student-dashboard__stat">
                 <span className="student-dashboard__stat-icon" aria-hidden="true">C</span>
                 <div>
@@ -491,12 +667,101 @@ lastMonitoringEventAt.current = 0
                 </div>
               </article>
             </section>
+            </>
+      )}
 
-            <div className="student-dashboard__grid">
-              <section
-                className="student-dashboard__card"
-                aria-labelledby="student-classrooms-heading"
-              >
+            <div className={`student-dashboard__grid ${
+              activeSection === 'dashboard' ? 'student-dashboard__overview-grid' : ''
+            }`}>
+            {activeSection === 'dashboard' && (
+  <>
+    <section className="student-dashboard__card">
+      <div className="student-dashboard__section-heading">
+        <div>
+          <p className="student-dashboard__eyebrow">YOUR LEARNING GROUPS</p>
+          <h2>Classrooms</h2>
+        </div>
+        <span className="student-dashboard__section-icon">C</span>
+      </div>
+      <p className="student-dashboard__description">
+        You are part of {isLoadingClassrooms ? '…' : classrooms.length} classroom(s).
+      </p>
+      <button
+        type="button"
+        className="student-dashboard__primary-button"
+        onClick={() => setActiveSection('classrooms')}
+      >
+        View Classrooms →
+      </button>
+    </section>
+
+    <section className="student-dashboard__card">
+      <div className="student-dashboard__section-heading">
+        <div>
+          <p className="student-dashboard__eyebrow">READY WHEN YOU ARE</p>
+          <h2>Available Exams</h2>
+        </div>
+        <span className="student-dashboard__section-icon student-dashboard__section-icon--blue">E</span>
+      </div>
+      <p className="student-dashboard__description">
+        {isLoadingExams ? 'Loading exams…' : `${exams.length} published exam(s) available.`}
+      </p>
+      <button
+        type="button"
+        className="student-dashboard__primary-button"
+        onClick={() => setActiveSection('exams')}
+      >
+        View All Exams →
+      </button>
+    </section>
+
+    <section className="student-dashboard__card">
+      <div className="student-dashboard__section-heading">
+        <div>
+          <p className="student-dashboard__eyebrow">YOUR PERFORMANCE</p>
+          <h2>My Results</h2>
+        </div>
+        <span className="student-dashboard__section-icon">R</span>
+      </div>
+      <p className="student-dashboard__description">
+        View your examination results and track your progress.
+      </p>
+      <button
+        type="button"
+        className="student-dashboard__primary-button"
+        onClick={() => setActiveSection('results')}
+      >
+        View Results →
+      </button>
+    </section>
+
+    <section className="student-dashboard__card">
+      <div className="student-dashboard__section-heading">
+        <div>
+          <p className="student-dashboard__eyebrow">ACCOUNT SETTINGS</p>
+          <h2>My Profile</h2>
+        </div>
+        <span className="student-dashboard__section-icon student-dashboard__section-icon--blue">P</span>
+      </div>
+      <p className="student-dashboard__description">
+        View and manage your student profile.
+      </p>
+      <button
+        type="button"
+        className="student-dashboard__primary-button"
+        onClick={() => setActiveSection('profile')}
+      >
+        View Profile →
+      </button>
+    </section>
+  </>
+)}
+
+{activeSection === 'classrooms' && !selectedClassroom && (
+  <section
+    className="student-dashboard__card student-dashboard__classrooms-page"
+    aria-labelledby="student-classrooms-heading"
+  >
                 <div className="student-dashboard__section-heading">
                   <div>
                     <p className="student-dashboard__eyebrow">YOUR LEARNING GROUPS</p>
@@ -560,20 +825,147 @@ lastMonitoringEventAt.current = 0
 
                 {!isLoadingClassrooms && classrooms.length > 0 && (
                   <ul className="student-dashboard__classroom-list">
-                    {classrooms.map((classroom) => (
-                      <li key={classroom.id}>
-                        <span className="student-dashboard__classroom-mark" aria-hidden="true">
-                          {classroom.name.trim().charAt(0).toUpperCase() || 'C'}
-                        </span>
-                        <span>{classroom.name}</span>
-                      </li>
-                    ))}
-                  </ul>
+  {classrooms.map((classroom) => (
+    <li key={classroom.id}>
+      <button
+        type="button"
+        className="student-dashboard__classroom-tile"
+        onClick={() => void handleSelectClassroom(classroom)}
+        aria-label={`View exams assigned to ${classroom.name}`}
+      >
+        <span className="student-dashboard__classroom-mark" aria-hidden="true">
+          {classroom.name.trim().charAt(0).toUpperCase() || 'C'}
+        </span>
+
+        <span className="student-dashboard__classroom-tile-info">
+          <strong>{classroom.name}</strong>
+          <small>View assigned exams</small>
+        </span>
+
+        <span className="student-dashboard__classroom-arrow" aria-hidden="true">
+          →
+        </span>
+      </button>
+    </li>
+  ))}
+</ul>
                 )}
               </section>
+                )}
 
+
+                {activeSection === 'classrooms' && selectedClassroom && (
+                  <section
+                    className="student-dashboard__card student-dashboard__classroom-exams"
+                    aria-labelledby="classroom-exams-heading"
+                  >
+                    <div className="student-dashboard__section-heading">
+                      <div>
+                        <p className="student-dashboard__eyebrow">CLASSROOM EXAMS</p>
+                        <h2 id="classroom-exams-heading">
+                          {selectedClassroom.name}
+                        </h2>
+                      </div>
+
+                      <span className="student-dashboard__section-icon">
+                        E
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      className="student-dashboard__back-button"
+                      onClick={handleBackToClassrooms}
+                    >
+                      ← Back to classrooms
+                    </button>
+
+                    <p className="student-dashboard__description">
+                      Exams assigned to this classroom are listed below.
+                    </p>
+
+                    {isLoadingClassroomExams && (
+                      <p className="student-dashboard__loading" role="status">
+                        Loading classroom exams…
+                      </p>
+                    )}
+
+                    {classroomExamsError && (
+                      <p className="alert alert--error" role="alert">
+                        {classroomExamsError}
+                      </p>
+                    )}
+
+                    {!isLoadingClassroomExams &&
+                      !classroomExamsError &&
+                      classroomExams.length === 0 && (
+                        <div className="student-dashboard__empty">
+                          <strong>No exams assigned yet</strong>
+                          <p>Your teacher has not assigned any published exams to this classroom.</p>
+                        </div>
+                      )}
+
+                    {!isLoadingClassroomExams &&
+                      !classroomExamsError &&
+                      classroomExams.length > 0 && (
+                        <div className="student-dashboard__exam-list">
+                          {classroomExams.map((exam) => (
+                            <article
+                              className="student-dashboard__exam"
+                              key={exam.id}
+                            >
+                              <div className="student-dashboard__exam-heading">
+                                <div>
+                                  <h3>{exam.title}</h3>
+                                  {exam.description && (
+                                    <p>{exam.description}</p>
+                                  )}
+                                </div>
+
+                                <span className="student-dashboard__exam-status">
+                                  {getExamAvailability(exam, availabilityClock)}
+                                </span>
+                                <p className="student-dashboard__description">
+                                  Opens: {formatAvailabilityDate(exam.availableFrom)}
+                                  {' · '}
+                                  Closes: {formatAvailabilityDate(exam.availableUntil)}
+                                </p>
+                              </div>
+
+                              <div className="student-dashboard__exam-footer">
+                                <span>
+                                  Duration: {exam.durationMinutes ?? 'Not specified'} minutes
+                                </span>
+
+                                <button
+                                  type="button"
+                                  className="student-dashboard__primary-button"
+                                  onClick={() => void handleStartExam(exam)}
+                                  disabled={
+                                    isLoadingQuestions ||
+                                    getExamAvailability(exam, availabilityClock) === 'UPCOMING'
+                                  }
+                                >
+                                  {isLoadingQuestions
+                                    ? 'Loading…'
+                                    : getExamAvailability(exam, availabilityClock) === 'UPCOMING'
+                                      ? 'Not yet available'
+                                      : getExamAvailability(exam, availabilityClock) === 'CLOSED'
+                                        ? 'Resume existing attempt'
+                                        : 'Attempt exam'}
+                                </button>
+                              </div>
+                            </article>
+                          ))}
+                        </div>
+                      )}
+                  </section>
+                )}
+
+
+                {activeSection === 'exams' && !selectedClassroom && (
               <section
-                className="student-dashboard__card"
+                className="student-dashboard__card student-dashboard__assigned-exams-page"
                 aria-labelledby="assigned-exams-heading"
               >
                 <div className="student-dashboard__section-heading">
@@ -618,7 +1010,14 @@ lastMonitoringEventAt.current = 0
                             <h3>{exam.title}</h3>
                             {exam.description && <p>{exam.description}</p>}
                           </div>
-                          <span className="student-dashboard__exam-status">{exam.status}</span>
+                          <span className="student-dashboard__exam-status">
+                            {getExamAvailability(exam, availabilityClock)}
+                          </span>
+                          <p className="student-dashboard__description">
+                            Opens: {formatAvailabilityDate(exam.availableFrom)}
+                            {' · '}
+                            Closes: {formatAvailabilityDate(exam.availableUntil)}
+                          </p>
                         </div>
 
                         <div className="student-dashboard__exam-footer">
@@ -629,9 +1028,18 @@ lastMonitoringEventAt.current = 0
                             type="button"
                             className="student-dashboard__primary-button"
                             onClick={() => void handleStartExam(exam)}
-                            disabled={isLoadingQuestions}
+                            disabled={
+                              isLoadingQuestions ||
+                              getExamAvailability(exam, availabilityClock) === 'UPCOMING'
+                            }
                           >
-                            {isLoadingQuestions ? 'Loading…' : 'Attempt exam'}
+                            {isLoadingQuestions
+                              ? 'Loading…'
+                              : getExamAvailability(exam, availabilityClock) === 'UPCOMING'
+                                ? 'Not yet available'
+                                : getExamAvailability(exam, availabilityClock) === 'CLOSED'
+                                  ? 'Resume existing attempt'
+                                  : 'Attempt exam'}
                           </button>
                         </div>
                       </article>
@@ -639,13 +1047,71 @@ lastMonitoringEventAt.current = 0
                   </div>
                 )}
               </section>
+            )}
             </div>
 
-            <section className="student-dashboard__results" aria-label="Exam results">
-              <StudentResultsPanel />
-            </section>
-          </>
-        ) : (
+        {activeSection === 'results' && (
+          <section className="student-dashboard__results">
+            <StudentResultsPanel />
+          </section>
+        )}
+
+        {activeSection === 'profile' && (
+  <section className="student-dashboard__profile-page">
+    <div className="student-profile__hero">
+      <div className="student-profile__avatar">
+        {student.fullName?.charAt(0).toUpperCase() || 'S'}
+      </div>
+
+      <div className="student-profile__hero-info">
+        <span className="student-profile__eyebrow">
+          EXORA STUDENT ACCOUNT
+        </span>
+        <h2>{student.fullName}</h2>
+        <p>{student.email}</p>
+        <span className="student-profile__role">
+          <span>●</span> Student
+        </span>
+      </div>
+    </div>
+
+    <div className="student-profile__section-heading">
+      <div>
+        <span>ACCOUNT INFORMATION</span>
+        <h3>Your personal details</h3>
+        <p>Your registered student account information.</p>
+      </div>
+    </div>
+
+    <div className="student-profile__details">
+      <article className="student-profile__detail-card">
+        <div className="student-profile__detail-icon">♙</div>
+        <div>
+          <span>FULL NAME</span>
+          <strong>{student.fullName}</strong>
+        </div>
+      </article>
+
+      <article className="student-profile__detail-card">
+        <div className="student-profile__detail-icon">✉</div>
+        <div>
+          <span>EMAIL ADDRESS</span>
+          <strong>{student.email}</strong>
+        </div>
+      </article>
+
+      <article className="student-profile__detail-card">
+        <div className="student-profile__detail-icon">♧</div>
+        <div>
+          <span>ACCOUNT ROLE</span>
+          <strong>Student</strong>
+        </div>
+      </article>
+    </div>
+  </section>
+)}
+      </>
+    ) : (
           <section className="student-dashboard__attempt" aria-labelledby="active-exam-heading">
             <div className="student-dashboard__attempt-header">
               <div>
@@ -663,6 +1129,46 @@ lastMonitoringEventAt.current = 0
                 </div>
               )}
             </div>
+            {showFullscreenWarning &&
+  attempt?.status === 'IN_PROGRESS' &&
+  !result && (
+    <div
+      role="alertdialog"
+      aria-modal="true"
+      aria-labelledby="fullscreen-warning-title"
+      className="alert alert--warning"
+      style={{
+        margin: '16px 0',
+        padding: '20px',
+        border: '2px solid #d97706',
+        borderRadius: '12px',
+        background: '#fffbeb',
+        color: '#78350f',
+      }}
+    >
+      <h3 id="fullscreen-warning-title">
+        Fullscreen mode required
+      </h3>
+
+      <p>
+        You exited fullscreen during your examination.
+        This event has been recorded for monitoring.
+        Please return to fullscreen to continue.
+      </p>
+
+      {fullscreenError && (
+        <p role="alert">{fullscreenError}</p>
+      )}
+
+      <button
+        type="button"
+        className="student-dashboard__secondary-button"
+        onClick={requestExamFullscreen}
+      >
+        Re-enter Fullscreen
+      </button>
+    </div>
+)}
                           {attempt?.status === 'IN_PROGRESS' && !result && (
                 <div
                   className="alert alert--warning"
@@ -677,6 +1183,9 @@ lastMonitoringEventAt.current = 0
                   <p>
                     Keep this exam tab open. Switching tabs or leaving the exam
                     window may be recorded.
+                  </p>
+                  <p>
+                    Fullscreen status: {isFullscreen ? 'Active' : 'Not active'}
                   </p>
                   {monitoringEventCount > 0 && (
                     <p>
@@ -830,6 +1339,19 @@ lastMonitoringEventAt.current = 0
             )}
           </section>
         )}
+      {!selectedExam && activeSection === 'dashboard' && (
+        <footer className="student-dashboard__footer">
+          <span>Exora · Student Workspace</span>
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={isLoggingOut}
+            className="student-dashboard__logout-button"
+          >
+            {isLoggingOut ? 'Signing out…' : 'Log out ↗'}
+          </button>
+        </footer>
+      )}
       </div>
     </main>
   )

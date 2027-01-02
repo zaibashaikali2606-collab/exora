@@ -60,12 +60,9 @@ function TeacherClassroomsPanel({ exams }: Props) {
   }, [apiBaseUrl])
 
   useEffect(() => {
-    if (!classroomId) {
-      setAssignments([])
-      return
-    }
+  if (!classroomId) return
 
-    let active = true
+  let active = true
 
     fetchClassroomAssignments(apiBaseUrl, classroomId)
       .then((result) => {

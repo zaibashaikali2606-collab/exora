@@ -86,6 +86,12 @@ public class Exam {
     )
     private Integer attemptLimit = 1;
 
+    @Column(name = "available_from")
+    private Instant availableFrom;
+
+    @Column(name = "available_until")
+    private Instant availableUntil;
+
     @NotNull
     @Enumerated(EnumType.STRING)
     @Column(
@@ -179,6 +185,31 @@ public class Exam {
         return status;
     }
 
+    public Instant getAvailableFrom() {
+        return availableFrom;
+    }
+
+    public Instant getAvailableUntil() {
+        return availableUntil;
+    }
+
+    public void setAvailabilityWindow(Instant availableFrom, Instant availableUntil) {
+        if (availableFrom == null || availableUntil == null) {
+            throw new IllegalArgumentException(
+                    "Both exam availability dates are required."
+            );
+        }
+
+        if (!availableUntil.isAfter(availableFrom)) {
+            throw new IllegalArgumentException(
+                    "The closing time must be later than the opening time."
+            );
+        }
+
+        this.availableFrom = availableFrom;
+        this.availableUntil = availableUntil;
+    }
+
     public Instant getCreatedAt() {
         return createdAt;
     }
@@ -204,4 +235,7 @@ public class Exam {
     public void publish() {
         this.status = Status.PUBLISHED;
     }
+    public void archive() {
+    this.status = Status.ARCHIVED;
+}
 }

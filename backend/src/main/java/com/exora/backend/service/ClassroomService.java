@@ -200,33 +200,58 @@ public class ClassroomService {
     }
 
     public List<Exam> getPublishedExamsForStudent(Long studentId) {
-        List<UUID> classroomIds = enrollmentRepository
-                .findByStudent_IdOrderByJoinedAtDesc(studentId)
-                .stream()
-                .map(enrollment -> enrollment.getClassroom().getId())
-                .distinct()
-                .toList();
 
-        if (classroomIds.isEmpty()) {
-            return List.of();
-        }
+    List<UUID> classroomIds = enrollmentRepository
+            .findByStudent_IdOrderByJoinedAtDesc(studentId)
+            .stream()
+            .map(enrollment -> enrollment.getClassroom().getId())
+            .distinct()
+            .toList();
 
-        Map<UUID, Exam> uniqueExams = new LinkedHashMap<>();
-
-        assignmentRepository
-                .findByClassroom_IdInAndExam_StatusOrderByAssignedAtDesc(
-                        classroomIds,
-                        Exam.Status.PUBLISHED
-                )
-                .forEach(assignment ->
-                        uniqueExams.putIfAbsent(
-                                assignment.getExam().getId(),
-                                assignment.getExam()
-                        )
-                );
-
-        return List.copyOf(uniqueExams.values());
+    if (classroomIds.isEmpty()) {
+        return List.of();
     }
+
+    Map<UUID, Exam> uniqueExams = new LinkedHashMap<>();
+
+    assignmentRepository
+            .findByClassroom_IdInAndExam_StatusOrderByAssignedAtDesc(
+                    classroomIds,
+                    Exam.Status.PUBLISHED
+            )
+            .forEach(assignment ->
+                    uniqueExams.putIfAbsent(
+                            assignment.getExam().getId(),
+                            assignment.getExam()
+                    )
+            );
+
+    return List.copyOf(uniqueExams.values());
+}
+
+
+public List<Exam> getPublishedExamsForStudentInClassroom(
+        Long studentId,
+        UUID classroomId) {
+
+    boolean isEnrolled = enrollmentRepository
+            .existsByClassroom_IdAndStudent_Id(classroomId, studentId);
+
+    if (!isEnrolled) {
+        throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN,
+                "You are not enrolled in this classroom."
+        );
+    }
+
+    return assignmentRepository
+            .findByClassroom_IdOrderByAssignedAtDesc(classroomId)
+            .stream()
+            .map(ExamAssignment::getExam)
+            .filter(exam -> exam.getStatus() == Exam.Status.PUBLISHED)
+            .distinct()
+            .toList();
+}
 
     public void requireStudentAssignment(Long studentId, UUID examId) {
         List<UUID> classroomIds = enrollmentRepository
