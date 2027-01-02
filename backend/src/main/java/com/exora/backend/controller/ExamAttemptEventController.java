@@ -3,6 +3,7 @@ package com.exora.backend.controller;
 import java.time.Instant;
 import java.util.UUID;
 
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.transaction.annotation.Transactional;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.exora.backend.entity.ExamAttempt;
+import com.exora.backend.event.MonitoringEventCreated;
 import com.exora.backend.entity.ExamAttemptEvent;
 import com.exora.backend.repository.ExamAttemptEventRepository;
 import com.exora.backend.repository.ExamAttemptRepository;
@@ -25,12 +27,15 @@ public class ExamAttemptEventController {
 
     private final ExamAttemptRepository attemptRepository;
     private final ExamAttemptEventRepository eventRepository;
+    private final ApplicationEventPublisher eventPublisher;
 
     public ExamAttemptEventController(
             ExamAttemptRepository attemptRepository,
-            ExamAttemptEventRepository eventRepository) {
+            ExamAttemptEventRepository eventRepository,
+            ApplicationEventPublisher eventPublisher) {
         this.attemptRepository = attemptRepository;
         this.eventRepository = eventRepository;
+        this.eventPublisher = eventPublisher;
     }
 
     @PostMapping("/{attemptId}/monitoring-events")
@@ -91,6 +96,16 @@ public class ExamAttemptEventController {
         );
 
         ExamAttemptEvent savedEvent = eventRepository.save(event);
+
+        eventPublisher.publishEvent(
+                new MonitoringEventCreated(
+                        attempt.getExam().getId(),
+                        attempt.getId(),
+                        savedEvent.getId(),
+                        savedEvent.getEventType().name(),
+                        savedEvent.getOccurredAt()
+                )
+        );
 
         return new EventResponse(
                 savedEvent.getId(),

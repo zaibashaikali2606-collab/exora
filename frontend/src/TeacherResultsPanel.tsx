@@ -35,6 +35,7 @@ interface AttemptSummary {
 
 interface MonitoringEvent {
   eventId: string
+  attemptId: string
   eventType: string
   occurredAt: string
 }
@@ -124,6 +125,10 @@ function TeacherResultsPanel({ exams }: Props) {
   ? examId
   : (exams[0]?.id ?? '')
 
+  const monitoringExamId =
+    attempts.find((attempt) => attempt.attemptId === monitoringAttemptId)
+      ?.examId ?? ''
+
   useEffect(() => {
     let active = true
 
@@ -186,6 +191,76 @@ function TeacherResultsPanel({ exams }: Props) {
       active = false
     }
   }, [apiBaseUrl, selectedExamId])
+
+  useEffect(() => {
+    if (!apiBaseUrl || !monitoringAttemptId || !monitoringExamId) {
+      return
+    }
+
+    const socketUrl = apiBaseUrl
+      .replace(/^https:/i, 'wss:')
+      .replace(/^http:/i, 'ws:') + '/ws/monitoring'
+
+    const socket = new WebSocket(socketUrl)
+
+    socket.onopen = () => {
+      socket.send(
+        JSON.stringify({
+          action: 'SUBSCRIBE',
+          examId: monitoringExamId,
+        }),
+      )
+    }
+
+    socket.onmessage = (messageEvent: MessageEvent<string>) => {
+      try {
+        const incoming = JSON.parse(messageEvent.data) as Partial<MonitoringEvent>
+
+        // Ignore subscription acknowledgements and unrelated attempts.
+        if (
+          !incoming.eventId ||
+          !incoming.attemptId ||
+          !incoming.eventType ||
+          !incoming.occurredAt ||
+          incoming.attemptId !== monitoringAttemptId
+        ) {
+          return
+        }
+
+        const newEvent: MonitoringEvent = {
+          eventId: incoming.eventId,
+          attemptId: incoming.attemptId,
+          eventType: incoming.eventType,
+          occurredAt: incoming.occurredAt,
+        }
+
+        setMonitoringEvents((previous) => {
+          if (previous.some((event) => event.eventId === newEvent.eventId)) {
+            return previous
+          }
+
+          return [...previous, newEvent]
+        })
+      } catch {
+        console.error('Could not read live monitoring message.')
+      }
+    }
+
+    socket.onerror = () => {
+      setMonitoringError(
+        'Live monitoring connection failed. Existing monitoring history is still available.',
+      )
+    }
+
+    return () => {
+      if (
+        socket.readyState === WebSocket.OPEN ||
+        socket.readyState === WebSocket.CONNECTING
+      ) {
+        socket.close(1000, 'Monitoring panel closed')
+      }
+    }
+  }, [apiBaseUrl, monitoringAttemptId, monitoringExamId])
 
   async function handleViewAnswers(attemptId: string) {
     if (!apiBaseUrl) {
