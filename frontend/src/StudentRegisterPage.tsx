@@ -33,10 +33,6 @@ function StudentRegisterPage() {
     setSubmitError(null)
     setSubmitSuccess(null)
 
-    if (!apiBaseUrl) {
-      setSubmitError('Cannot register because the API base URL is not configured.')
-      return
-    }
 
     const trimmedFullName = fullName.trim()
     const trimmedEmail = email.trim()

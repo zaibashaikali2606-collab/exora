@@ -97,7 +97,7 @@ function App() {
   const navigate = useNavigate()
 
   const [authenticatedUser, setAuthenticatedUser] = useState<AuthenticatedUser | null>(null)
-  const [isCheckingSession, setIsCheckingSession] = useState<boolean>(() => Boolean(apiBaseUrl))
+  const [isCheckingSession, setIsCheckingSession] = useState<boolean>(true)
   const [isLoggingOut, setIsLoggingOut] = useState(false)
   const [authNotice, setAuthNotice] = useState<string | null>(null)
   const [activeTeacherSection, setActiveTeacherSection] = useState<
@@ -106,9 +106,7 @@ function App() {
 
   const [exams, setExams] = useState<Exam[]>([])
   const [isLoadingExams, setIsLoadingExams] = useState<boolean>(false)
-  const [loadError, setLoadError] = useState<string | null>(() =>
-    apiBaseUrl ? null : 'API base URL is not configured.',
-  )
+  const [loadError, setLoadError] = useState<string | null>(null)
 
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
@@ -175,11 +173,6 @@ function App() {
   )
 
   const refreshExams = useCallback(async () => {
-    if (!apiBaseUrl) {
-      setLoadError('API base URL is not configured.')
-      setIsLoadingExams(false)
-      return
-    }
 
     setIsLoadingExams(true)
     setLoadError(null)
@@ -195,11 +188,6 @@ function App() {
 
   const refreshQuestions = useCallback(
     async (examId: string) => {
-      if (!apiBaseUrl) {
-        setQuestionLoadError('API base URL is not configured.')
-        setIsLoadingQuestions(false)
-        return
-      }
 
       setIsLoadingQuestions(true)
       setQuestionLoadError(null)
@@ -217,9 +205,6 @@ function App() {
   )
 
   useEffect(() => {
-    if (!apiBaseUrl) {
-      return
-    }
 
     let cancelled = false
 
@@ -251,7 +236,6 @@ function App() {
 
   useEffect(() => {
     if (
-      !apiBaseUrl ||
       !authenticatedUser ||
       (authenticatedUser.role !== 'TEACHER' && authenticatedUser.role !== 'ADMIN')
     ) {
@@ -284,7 +268,7 @@ function App() {
   }, [apiBaseUrl, authenticatedUser, fetchExams])
 
   useEffect(() => {
-    if (!apiBaseUrl || !selectedExamId) {
+    if (!selectedExamId) {
       return
     }
 
@@ -320,17 +304,14 @@ function App() {
     setIsSavedExamsOpen(false)
     setSelectedExamId(examId)
     setQuestions([])
-    setIsLoadingQuestions(Boolean(apiBaseUrl))
-    setQuestionLoadError(apiBaseUrl ? null : 'API base URL is not configured.')
+    setIsLoadingQuestions(true)
+    setQuestionLoadError(null)
     setQuestionSubmitError(null)
     setQuestionSubmitSuccess(null)
   }
 
   async function handlePublishExam(examId: string) {
-    if (publishingExamId || !apiBaseUrl) {
-      if (!apiBaseUrl) {
-        setPublishError({ examId, message: 'Cannot publish exam because the API base URL is not configured.' })
-      }
+    if (publishingExamId) {
       return
     }
 
@@ -369,10 +350,6 @@ function App() {
     setExamSubmitError(null)
     setExamSubmitSuccess(null)
 
-    if (!apiBaseUrl) {
-      setExamSubmitError('Cannot create exam because the API base URL is not configured.')
-      return
-    }
 
     const trimmedTitle = title.trim()
     if (!trimmedTitle) {
@@ -487,10 +464,6 @@ function App() {
     setQuestionSubmitError(null)
     setQuestionSubmitSuccess(null)
 
-    if (!apiBaseUrl) {
-      setQuestionSubmitError('Cannot add question because the API base URL is not configured.')
-      return
-    }
 
     const trimmedQuestionText = questionText.trim()
     if (!trimmedQuestionText) {
@@ -661,7 +634,7 @@ function App() {
   }
 
   async function handleHeaderLogout() {
-    if (isLoggingOut || !apiBaseUrl) {
+    if (isLoggingOut) {
       return
     }
     setIsLoggingOut(true)

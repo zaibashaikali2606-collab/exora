@@ -119,7 +119,7 @@ export function getCsrfHeaders(): Record<string, string> {
 }
 
 export async function ensureCsrfToken(apiBaseUrl: string): Promise<void> {
-  if (!apiBaseUrl || getCsrfToken()) {
+  if (getCsrfToken()) {
     return
   }
 

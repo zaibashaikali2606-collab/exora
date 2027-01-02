@@ -120,11 +120,6 @@ function StudentHomePage({ student, onSignedOut }: StudentHomePageProps) {
     let isActive = true
 
     async function loadExams() {
-      if (!apiBaseUrl) {
-        setExamError('API base URL is not configured.')
-        setIsLoadingExams(false)
-        return
-      }
 
       try {
         const publishedExams = await fetchPublishedExams(apiBaseUrl)
@@ -150,11 +145,6 @@ function StudentHomePage({ student, onSignedOut }: StudentHomePageProps) {
     let isActive = true
 
     async function loadClassrooms() {
-      if (!apiBaseUrl) {
-        setClassroomError('API base URL is not configured.')
-        setIsLoadingClassrooms(false)
-        return
-      }
 
       try {
         const joinedClassrooms = await fetchStudentClassrooms(apiBaseUrl)
@@ -183,10 +173,6 @@ function StudentHomePage({ student, onSignedOut }: StudentHomePageProps) {
     event.preventDefault()
     if (isJoiningClassroom) return
 
-    if (!apiBaseUrl) {
-      setClassroomError('API base URL is not configured.')
-      return
-    }
 
     const normalizedCode = joinCode.trim().toUpperCase()
     if (normalizedCode.length !== 8) {
@@ -230,10 +216,6 @@ function StudentHomePage({ student, onSignedOut }: StudentHomePageProps) {
   }
 
     async function handleSelectClassroom(classroom: StudentClassroom) {
-    if (!apiBaseUrl) {
-      setClassroomExamsError('API base URL is not configured.')
-      return
-    }
 
     setSelectedClassroom(classroom)
     setClassroomExams([])
@@ -289,13 +271,6 @@ function StudentHomePage({ student, onSignedOut }: StudentHomePageProps) {
 }
   async function handleStartExam(exam: PublishedExam) {
     requestExamFullscreen()
-    if (!apiBaseUrl) {
-      setQuestionError('API base URL is not configured.')
-      setMonitoringEventCount(0)
-      setMonitoringError(null)
-lastMonitoringEventAt.current = 0
-      return
-    }
 
     setSelectedExam(exam)
     setQuestions([])
@@ -355,7 +330,7 @@ lastMonitoringEventAt.current = 0
   function handleAnswerChange(question: StudentQuestion, answer: string) {
     setAnswers((previous) => ({ ...previous, [question.id]: answer }))
 
-    if (!apiBaseUrl || !attempt || attempt.status !== 'IN_PROGRESS') return
+    if (!attempt || attempt.status !== 'IN_PROGRESS') return
     if (!answer.trim()) return
 
     setSaveError(null)
@@ -393,7 +368,6 @@ lastMonitoringEventAt.current = 0
 
   async function handleSubmitExam(automatic = false) {
     if (
-      !apiBaseUrl ||
       !attempt ||
       attempt.status !== 'IN_PROGRESS' ||
       submissionStarted.current
@@ -460,7 +434,6 @@ lastMonitoringEventAt.current = 0
 ])
   useEffect(() => {
     if (
-      !apiBaseUrl ||
       !attempt ||
       attempt.status !== 'IN_PROGRESS' ||
       result
@@ -561,10 +534,6 @@ lastMonitoringEventAt.current = 0
     if (isLoggingOut) return
 
     setLogoutError(null)
-    if (!apiBaseUrl) {
-      setLogoutError('Cannot sign out because the API base URL is not configured.')
-      return
-    }
 
     setIsLoggingOut(true)
     try {
