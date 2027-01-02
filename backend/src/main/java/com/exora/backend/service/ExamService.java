@@ -1,5 +1,6 @@
 package com.exora.backend.service;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 
@@ -38,7 +39,9 @@ public class ExamService {
             String description,
             Integer durationMinutes,
             Integer attemptLimit,
-            Long ownerId) {
+            Long ownerId,
+            Instant availableFrom,
+            Instant availableUntil) {
 
         User owner = userRepository.findById(ownerId)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -61,7 +64,24 @@ public class ExamService {
                 attemptLimit
         );
 
+        if (availableFrom != null || availableUntil != null) {
+            exam.setAvailabilityWindow(availableFrom, availableUntil);
+        }
         return examRepository.save(exam);
+    }
+
+    // Backward-compatible method for existing callers.
+    @Transactional
+    public Exam createExam(
+            String title,
+            String description,
+            Integer durationMinutes,
+            Integer attemptLimit,
+            Long ownerId) {
+        return createExam(
+                title, description, durationMinutes, attemptLimit,
+                ownerId, null, null
+        );
     }
 
     // Backward-compatible method for existing tests and callers.
@@ -153,7 +173,21 @@ public class ExamService {
         checkCanManage(exam, userId, role);
         return publishExamRecord(exam);
     }
+    @Transactional
+public Exam archiveExam(UUID examId, Long userId, Role role) {
+    Exam exam = findExam(examId);
+    checkCanManage(exam, userId, role);
 
+    if (exam.getStatus() == Exam.Status.ARCHIVED) {
+        throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Exam is already archived."
+        );
+    }
+
+    exam.archive();
+    return examRepository.save(exam);
+}
     // Backward-compatible method for existing tests and callers.
     @Transactional
     public Exam publishExam(UUID examId) {

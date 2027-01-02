@@ -60,6 +60,8 @@ export interface PublishedExam {
   title: string
   description: string | null
   durationMinutes: number | null
+  availableFrom: string | null
+  availableUntil: string | null
   status: string
 }
 
@@ -319,6 +321,28 @@ export async function fetchAdminExams(
 
   return data as AdminExam[]
 }
+
+export async function archiveAdminExam(
+  apiBaseUrl: string,
+  examId: string,
+): Promise<AdminExam> {
+  const response = await fetch(`${apiBaseUrl}/api/exams/${examId}/archive`, {
+    method: 'PATCH',
+    credentials: 'include',
+    headers: {
+      ...getCsrfHeaders(),
+    },
+  })
+
+  if (!response.ok) {
+    throw new Error(
+      await extractErrorMessage(response, 'Failed to archive exam'),
+    )
+  }
+
+  return (await response.json()) as AdminExam
+}
+
 export async function fetchTeacherClassrooms(
   apiBaseUrl: string,
 ): Promise<TeacherClassroom[]> {
@@ -488,7 +512,36 @@ export async function fetchPublishedExams(
 
   return data as PublishedExam[]
 }
+export async function fetchStudentClassroomExams(
+  apiBaseUrl: string,
+  classroomId: string,
+): Promise<PublishedExam[]> {
+  const response = await fetch(
+    `${apiBaseUrl}/api/student/exams/classrooms/${classroomId}/exams`,
+    {
+      credentials: 'include',
+    },
+  )
 
+  if (!response.ok) {
+    throw new Error(
+      await extractErrorMessage(
+        response,
+        'Failed to load classroom exams',
+      ),
+    )
+  }
+
+  const data: unknown = await response.json()
+
+  if (!Array.isArray(data)) {
+    throw new Error(
+      'Unexpected response format when loading classroom exams.',
+    )
+  }
+
+  return data as PublishedExam[]
+}
 export async function fetchStudentExamQuestions(
   apiBaseUrl: string,
   examId: string,
@@ -624,7 +677,10 @@ export async function submitExamAttempt(
 
   return (await response.json()) as ExamAttemptResponse
 }
-export type MonitoringEventType = 'TAB_HIDDEN' | 'WINDOW_BLUR'
+export type MonitoringEventType =
+  | 'TAB_HIDDEN'
+  | 'WINDOW_BLUR'
+  | 'FULLSCREEN_EXIT'
 
 export interface MonitoringEventResponse {
   eventId: string

@@ -58,6 +58,20 @@ public class ExamController {
 
         AuthService.AuthenticatedUser user = getCurrentUser(authentication);
 
+        if (request.availableFrom() == null || request.availableUntil() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Please provide both the exam opening and closing date/time."
+            );
+        }
+
+        if (!request.availableUntil().isAfter(request.availableFrom())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "The exam closing time must be later than its opening time."
+            );
+        }
+
         Integer attemptLimit = request.attemptLimit() == null
                 ? 1
                 : request.attemptLimit();
@@ -67,7 +81,9 @@ public class ExamController {
                 request.description(),
                 request.durationMinutes(),
                 attemptLimit,
-                user.getId()
+                user.getId(),
+                request.availableFrom(),
+                request.availableUntil()
         );
 
         return ResponseEntity
@@ -128,6 +144,22 @@ public class ExamController {
         return ResponseEntity.ok(ExamResponse.from(publishedExam));
     }
 
+    @PatchMapping("/{examId}/archive")
+public ResponseEntity<ExamResponse> archiveExam(
+        @PathVariable UUID examId,
+        Authentication authentication) {
+
+    AuthService.AuthenticatedUser user = getCurrentUser(authentication);
+
+    Exam archivedExam = examService.archiveExam(
+            examId,
+            user.getId(),
+            user.getRole()
+    );
+
+    return ResponseEntity.ok(ExamResponse.from(archivedExam));
+}
+
     public record CreateExamRequest(
             @NotBlank
             @Size(max = 150)
@@ -143,7 +175,11 @@ public class ExamController {
 
             @Min(1)
             @Max(10)
-            Integer attemptLimit
+            Integer attemptLimit,
+
+            Instant availableFrom,
+
+            Instant availableUntil
     ) {
     }
 
@@ -153,6 +189,8 @@ public class ExamController {
             String description,
             Integer durationMinutes,
             Integer attemptLimit,
+            Instant availableFrom,
+            Instant availableUntil,
             String status,
             Instant createdAt,
             Instant updatedAt
@@ -164,6 +202,8 @@ public class ExamController {
                     exam.getDescription(),
                     exam.getDurationMinutes(),
                     exam.getAttemptLimit(),
+                    exam.getAvailableFrom(),
+                    exam.getAvailableUntil(),
                     exam.getStatus().name(),
                     exam.getCreatedAt(),
                     exam.getUpdatedAt()

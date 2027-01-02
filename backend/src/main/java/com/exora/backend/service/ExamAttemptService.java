@@ -88,6 +88,24 @@ public class ExamAttemptService {
             submitAttempt(existingAttempt.getId(), studentId);
         }
 
+        Instant now = Instant.now();
+
+        if (exam.getAvailableFrom() != null
+                && now.isBefore(exam.getAvailableFrom())) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "This exam is not open yet."
+            );
+        }
+
+        if (exam.getAvailableUntil() != null
+                && !now.isBefore(exam.getAvailableUntil())) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN,
+                    "The deadline to start this exam has passed."
+            );
+        }
+
         long attemptsUsed =
                 attemptRepository.countByStudent_IdAndExam_Id(
                         studentId,

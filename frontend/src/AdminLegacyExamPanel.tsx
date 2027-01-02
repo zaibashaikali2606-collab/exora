@@ -74,12 +74,16 @@ function AdminLegacyExamPanel() {
       }
     }
 
-    if (!apiBaseUrl) {
-      setError('API base URL is not configured.')
-      setLoading(false)
-    } else {
-      void load()
-    }
+   void Promise.resolve().then(() => {
+  if (!active) return
+
+  if (!apiBaseUrl) {
+    setError('API base URL is not configured.')
+    setLoading(false)
+  } else {
+    void load()
+  }
+})
 
     return () => {
       active = false

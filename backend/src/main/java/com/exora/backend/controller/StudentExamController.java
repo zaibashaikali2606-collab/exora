@@ -56,7 +56,23 @@ public class StudentExamController {
                 .map(PublishedExamResponse::from)
                 .toList();
     }
+    @GetMapping("/classrooms/{classroomId}/exams")
+public List<PublishedExamResponse> getClassroomExams(
+        @PathVariable UUID classroomId,
+        Authentication authentication) {
 
+    AuthService.AuthenticatedUser student =
+            getCurrentStudent(authentication);
+
+    return classroomService
+            .getPublishedExamsForStudentInClassroom(
+                    student.getId(),
+                    classroomId
+            )
+            .stream()
+            .map(PublishedExamResponse::from)
+            .toList();
+}
     @GetMapping("/{examId}/questions")
     public List<StudentQuestionResponse> getExamQuestions(
             @PathVariable UUID examId,
@@ -80,7 +96,9 @@ public class StudentExamController {
             String title,
             String description,
             Integer durationMinutes,
-            String status
+            String status,
+            java.time.Instant availableFrom,
+            java.time.Instant availableUntil
     ) {
         public static PublishedExamResponse from(Exam exam) {
             return new PublishedExamResponse(
@@ -88,7 +106,9 @@ public class StudentExamController {
                     exam.getTitle(),
                     exam.getDescription(),
                     exam.getDurationMinutes(),
-                    exam.getStatus().name()
+                    exam.getStatus().name(),
+                    exam.getAvailableFrom(),
+                    exam.getAvailableUntil()
             );
         }
     }
